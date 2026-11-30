@@ -476,6 +476,82 @@ async function sendAdminEmail({ subject, intro, fields, org, env }) {
   }
 }
 
+// ─── 教室オーナーへの体験申込通知 ─────────────────────────────────────────────
+//
+// 教室マスタ(App5)の「通知先メール」に入力がある教室は、体験申込の内容をそのアドレスへ送る
+// （kintoneを使わない加盟店にも申込が届くように・2026-11-30）。欄が無い・空欄の教室は何もしない。
+// 宛先は必ずサーバー側で教室マスタから引く（フォームの送信値は使わない）。
+// 通知先メールは公開APIの応答に含めないこと。
+const OWNER_MAIL_FIELD = "通知先メール";
+
+/** 通知先メール欄の値（カンマ・空白・改行区切り）を、有効なアドレスの配列にする（最大5件） */
+function parseOwnerEmails(val) {
+  const list = String(val ?? "")
+    .split(/[\s,、，;；]+/)
+    .filter((v) => EMAIL_PATTERN.test(v));
+  return [...new Set(list)].slice(0, 5);
+}
+
+/**
+ * 申込控えは orgCode の組織の控え宛先に届いているので、ここではオーナー宛だけを送る。
+ * オーナーに届けられなかった時は控え宛先へ【要対応】を送る（メールが唯一の通知になる加盟店があるため）。
+ * 申込処理を巻き込まないよう、この関数は throw しない。
+ */
+async function notifyClassroomOwner({ fields, orgCode, env }) {
+  const classroom = fields["教室名"];
+  try {
+    const data = await kintoneGet(APP.KYOSHITSU, `教室名 = "${escapeQueryValue(classroom)}" limit 1`, env.TOKEN_KYOSHITSU);
+    const raw = String(data.records?.[0]?.[OWNER_MAIL_FIELD]?.value ?? "").trim();
+    if (!raw) return;
+
+    const to = parseOwnerEmails(raw);
+    if (!to.length) throw new Error(`教室マスタの「${OWNER_MAIL_FIELD}」に有効なアドレスがありません`);
+    const apiKey = env[FC_NO_REPLY_PROFILE.keyVar];
+    if (!apiKey) throw new Error("送信キーが未設定です");
+
+    const now = new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" });
+    const rows = Object.entries(fields)
+      .filter(([, v]) => v != null && String(v).trim() !== "")
+      .map(([k, v]) => `■ ${k}：${v}`)
+      .join("\n");
+    const applicant = String(fields["メールアドレス"] ?? "").trim();
+    const canReply = EMAIL_PATTERN.test(applicant);
+    const text = `${classroom}に体験授業のお申し込みがありました。
+お申し込みから1営業日以内に、体験日時の確定をご連絡ください。
+${canReply ? "このメールに返信すると、お申し込みされた方に届きます。\n" : ""}
+受付日時：${now}
+
+${rows}
+
+━━━━━━━━━━━━━━━━━━━━━━
+楽珠そろばん教室 申込フォームからの自動通知です。
+このメールには個人情報が含まれます。お取り扱いにご注意ください。
+━━━━━━━━━━━━━━━━━━━━━━
+`;
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: FC_NO_REPLY_PROFILE.from,
+        to,
+        ...(canReply ? { reply_to: applicant } : {}),
+        subject: `【体験申込】${fields["氏"]} ${fields["名"]}さん（${classroom}）`,
+        text,
+      }),
+    });
+    if (!res.ok) throw new Error(`メール送信に失敗しました（${res.status}）`);
+  } catch (e) {
+    console.error("教室オーナー通知エラー:", e);
+    await sendAdminEmail({
+      subject: `【要対応】教室への体験申込通知に失敗：${fields["氏"]} ${fields["名"]}（${classroom}）`,
+      intro: `教室オーナーへの通知メールを送れませんでした。オーナーへ直接お知らせください。\nkintone（App17）への登録は完了しています。\n\nエラー内容：${e.message}`,
+      fields,
+      org: orgCode,
+      env,
+    });
+  }
+}
+
 /**
  * 受付完了メールの汎用送信関数。
  * rows = [[ラベル, 値], ...]（値が空・null の行は自動で省略）。
@@ -688,6 +764,9 @@ async function handleTaiken(body, env, origin) {
     org: orgCode,
     env,
   });
+
+  // 教室マスタに通知先メールがある教室は、オーナーにも申込内容を送る
+  await notifyClassroomOwner({ fields, orgCode, env });
 
   // kintone登録成功後に確認メール送信（失敗しても申込自体はエラーにしない）
   // 組織ごとに送り分ける（東京直営・本部＝申込者へ／FC加盟店＝本部へバックアップ）。
@@ -1351,6 +1430,8 @@ async function handleActiveClassrooms(env) {
  * 教室マスタ(App5)の全組織・非閉校の教室を、所属組織コード付きで返す。
  * 本部フォームで本部＋全FC加盟店の教室を組織ごとにまとめて表示する用。
  * 入会はこの org を所属組織として登録し、体験は教室名ルックアップで自動転記される。
+ * 開講中クラスが無くても「通知先メール」がある教室は freeSchedule: true で返す
+ * （体験フォームは希望日時を自由記入にする。入会フォームは activeOnly で除外する）。
  */
 async function handleAllClassrooms(env) {
   const query = `開校日 != "" order by レコード番号 asc limit 500`;
@@ -1361,14 +1442,17 @@ async function handleAllClassrooms(env) {
 
   const classrooms = (data.records ?? [])
     .filter((rec) => !String(rec["開校状況"]?.value ?? "").includes("閉"))
-    // 授業マスタに開講中クラスが無い教室（全休講の準備中校など）は出さない
-    .filter((rec) => activeNames.has(rec["教室名"]?.value ?? ""))
+    // 授業マスタに開講中クラスが無い教室（全休講の準備中校など）は出さない。
+    // ただし通知先メールがある教室は、申込を受け取る人がいるので出す
+    .filter((rec) => activeNames.has(rec["教室名"]?.value ?? "")
+      || parseOwnerEmails(rec[OWNER_MAIL_FIELD]?.value).length > 0)
     .map((rec) => ({
       name: rec["教室名"]?.value ?? "",
       org: rec["組織選択"]?.value?.[0]?.code ?? "",
       orgName: rec["組織選択"]?.value?.[0]?.name ?? "",
       pref: rec["都道府県"]?.value ?? "",
       openDate: rec["開校日"]?.value ?? "",
+      freeSchedule: !activeNames.has(rec["教室名"]?.value ?? ""),
     }))
     .filter((c) => c.name);
 
