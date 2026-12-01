@@ -1830,7 +1830,8 @@ async function handleStaffTaiken(params, env) {
  * GET /api/staff/seito?school=all|早宮校|氷川台校|中村校
  * Returns active 生徒名簿 (App 19) records.
  * Excludes records where 退会日 is set and in the past.
- * Fields: 生徒番号, コース名, 氏, 名, フリガナ, 学年, クラス, 初回授業日, 退会日, 教室名, コマ1〜5, 変更予定日, 変更内容
+ * Fields: 生徒番号, コース名, 氏, 名, フリガナ, 学年, クラス, 初回授業日, 退会日, 教室名, コマ1〜5, 変更予定日, 変更内容, 休会開始日, 復帰日, 休会中
+ * 休会中＝今日時点で休会しているか（isOnLeaveAt。休会開始日が未入力でも在籍ステータスが「休会」なら true）
  */
 async function handleStaffSeito(params, env) {
   const school = params.get("school") ?? "all";
@@ -1842,6 +1843,7 @@ async function handleStaffSeito(params, env) {
   const query = `${conditions.join(" and ")} order by 生徒番号 asc limit 500`;
 
   const data = await kintoneGet(APP.SEITO_NEW, query, env.TOKEN_SEITO_NEW);
+  const today = tokyoToday();
   const records = (data.records ?? []).map(rec => ({
     生徒番号: rec["生徒番号"]?.value ?? "",
     コース名: rec["コース名"]?.value ?? "",
@@ -1860,6 +1862,9 @@ async function handleStaffSeito(params, env) {
     コマ5: rec["コマ5"]?.value ?? "",
     変更予定日: rec["変更予定日"]?.value ?? "",
     変更内容: rec["変更内容"]?.value ?? "",
+    休会開始日: rec["休会開始日"]?.value ?? "",
+    復帰日: rec["復帰日"]?.value ?? "",
+    休会中: isOnLeaveAt(rec, today, true),
   }));
 
   return { success: true, records };
@@ -1970,19 +1975,43 @@ function isActiveAt(rec, dateStr, enrolledUntil = dateStr) {
   return true;
 }
 
-/** ある月の在籍者から、校別の人数と月謝合計（0円・未入力は平均から除く）を作る */
-function summarizeMonth(month, active, schools) {
-  const seito = { month, 全体: active.length };
-  for (const school of schools) {
-    seito[school] = active.filter(r => r["教室名"]?.value === school).length;
-  }
+/**
+ * 指定日時点で休会中か（休会開始日が対象日以前 かつ 復帰日が空または対象日より後）。
+ * 復帰日＝授業に戻る初日。休会開始日〜復帰日の前日までが休会（月謝なし）。
+ * useStatus=true の時だけ、休会開始日が未入力でも在籍ステータスが「休会」なら休会中とみなす
+ * （日付欄ができる前に休会にした生徒の救済。開始時期がわからないので「今」と「翌月の見立て」にだけ使い、過去の月には当てない）。
+ */
+function isOnLeaveAt(rec, dateStr, useStatus = false) {
+  const start = rec["休会開始日"]?.value ?? "";
+  const back = rec["復帰日"]?.value ?? "";
+  if (start) return start <= dateStr && (!back || back > dateStr);
+  if (!useStatus) return false;
+  const status = rec["在籍ステータス"]?.value ?? "";
+  return String(status).includes("休会") && (!back || back > dateStr);
+}
+
+/** 校別の人数（全体＋各校） */
+function countBySchool(recs, schools) {
+  const out = { 全体: recs.length };
+  for (const school of schools) out[school] = recs.filter(r => r["教室名"]?.value === school).length;
+  return out;
+}
+
+/**
+ * ある月の在籍者から、校別の人数と月謝合計（0円・未入力は平均から除く）を作る。
+ * onLeave（休会中）の生徒は月謝が発生しないので、人数・月謝とも除き、休会人数として別に返す。
+ */
+function summarizeMonth(month, all, schools, onLeave = () => false) {
+  const active = all.filter(r => !onLeave(r));
+  const seito = { month, ...countBySchool(active, schools) };
+  const kyukai = { month, ...countBySchool(all.filter(onLeave), schools) };
   const fee = { month };
   for (const label of ["全体", ...schools]) {
     const group = label === "全体" ? active : active.filter(r => r["教室名"]?.value === label);
     const fees = group.map(monthlyFee).filter(v => v > 0);
     fee[label] = { sum: fees.reduce((a, b) => a + b, 0), n: fees.length };
   }
-  return { seito, fee };
+  return { seito, fee, kyukai };
 }
 
 /**
@@ -2036,6 +2065,8 @@ function buildPl(configJson, schools, feeTrend, seitoTrend, next) {
  * Returns KPI stats:
  *   - seito_count: { total, 早宮校, 氷川台校, 中村校, 平和台校 }
  *   - seito_pending: { total, 早宮校, ... } seito_count のうち入会予定（初回授業日が未来）の人数
+ *   - seito_kyukai: { total, 早宮校, ... } 今日時点で休会中の人数（seito_count・売上・内訳グラフには含めない）
+ *   - kyukai_trend: [ { month, 全体: N, 早宮校: N, ... } ] 各月末時点の休会人数（seito_trend と同じ月の並び）
  *   - prev_month_total: 前月末時点の在籍数（入会日＝初回授業日・退会日から都度算出。スナップショット不要）
  *   - monthly: [ { month: "2026-06", 全体: {taiken, nyukai}, 早宮校: {...}, ... } ]
  *   - schools: 集計対象の校名配列（フロントはこれを元にカード・表・絞り込みを描画する）
@@ -2045,7 +2076,7 @@ function buildPl(configJson, schools, feeTrend, seitoTrend, next) {
  *   - course_dist: { 全体: { "週1回コース": N, ... }, 早宮校: {...} } 現在在籍のコース別人数
  *   - slot_dist: { 全体: { "月17": N, ... }, 早宮校: {...} } 現在在籍の曜日・コマ別の延べ人数（週2回の生徒は2枠に数える）
  *   - fee_trend: [ { month, 全体: { sum, n }, 早宮校: {...} } ] 各月末在籍者の月謝合計・人数（平均＝sum/n）
- *   - movement: [ { month, 全体: { nyukai, taikai }, 早宮校: {...} } ] 入会（初回授業日の月）・退会（退会日の月）の人数
+ *   - movement: [ { month, 全体: { nyukai, taikai, kyukai, fukki }, 早宮校: {...} } ] 入会（初回授業日の月）・退会（退会日の月）・休会（休会開始日の月）・復帰（復帰日の月）の人数
  *   - taiken_apply: { dates: ["2026-04-15", ...], 全体: [N, ...], 早宮校: [N, ...] } 申込日（作成日時のJST日付）ごとの体験申込数。最初の申込日〜今日まで毎日
  */
 async function handleStaffStats(env) {
@@ -2073,16 +2104,22 @@ async function handleStaffStats(env) {
     const no = String(r["生徒番号"]?.value ?? "");
     return !no.includes("-") && no !== "A0000";
   });
-  // 現在の在籍＝入会予定（初回授業日が未来）も含める。内訳は seito_pending で返す
-  const activeNow = countableRecs.filter(r => isActiveAt(r, todayStr, "9999-12-31"));
+  // 現在の在籍＝入会予定（初回授業日が未来）も含める。内訳は seito_pending で返す。
+  // 休会中の生徒は在籍数・内訳（学年・コース・コマ）から外し、人数だけ seito_kyukai で返す
+  const enrolledNow = countableRecs.filter(r => isActiveAt(r, todayStr, "9999-12-31"));
+  const kyukaiNow = enrolledNow.filter(r => isOnLeaveAt(r, todayStr, true));
+  const activeNow = enrolledNow.filter(r => !isOnLeaveAt(r, todayStr, true));
   const pendingNow = activeNow.filter(r => enrolledDate(r) > todayStr);
   const seitoCount = { total: activeNow.length };
   const seitoPending = { total: pendingNow.length };
+  const seitoKyukai = { total: kyukaiNow.length };
   for (const school of SCHOOLS) {
     seitoCount[school] = activeNow.filter(r => r["教室名"]?.value === school).length;
     seitoPending[school] = pendingNow.filter(r => r["教室名"]?.value === school).length;
+    seitoKyukai[school] = kyukaiNow.filter(r => r["教室名"]?.value === school).length;
   }
-  const prevMonthTotal = countableRecs.filter(r => isActiveAt(r, prevMonthEndStr)).length;
+  // 前月末も休会中を除く（ステータスだけの休会は開始時期が不明なので前月末には当てない）
+  const prevMonthTotal = countableRecs.filter(r => isActiveAt(r, prevMonthEndStr) && !isOnLeaveAt(r, prevMonthEndStr)).length;
 
   // ── 月別集計 ────────────────────────────────────────────────────
   // 体験: 2回目を除く（反響媒体に「2回目」を含まない）
@@ -2132,6 +2169,7 @@ async function handleStaffStats(env) {
   // ── 在籍生徒数の推移（各月末時点。当月は今日時点）────────────────────
   const seitoTrend = [];
   const feeTrend = [];
+  const kyukaiTrend = [];
   const enrollMonths = countableRecs
     .map(r => enrolledDate(r).slice(0, 7))
     .filter(Boolean)
@@ -2145,25 +2183,28 @@ async function handleStaffStats(env) {
       const isCurrent = y === ty && m === tm;
       const asOf = isCurrent ? todayStr : monthEnd;
       const active = countableRecs.filter(r => isActiveAt(r, asOf, monthEnd));
-      const summary = summarizeMonth(monthStr, active, SCHOOLS);
+      // 休会は月末時点で判定（月末に休会中＝その月は月謝なし）。当月だけはステータスのみの休会も含める
+      const summary = summarizeMonth(monthStr, active, SCHOOLS, r => isOnLeaveAt(r, monthEnd, isCurrent));
       seitoTrend.push(summary.seito);
       feeTrend.push(summary.fee);
+      kyukaiTrend.push(summary.kyukai);
       m++;
       if (m > 12) { m = 1; y++; }
     }
   }
 
-  // ── 翌月の見立て（粗利用）。翌月末までに始まる入会予定を含み、翌月末より前の退会予定は除く ──
+  // ── 翌月の見立て（粗利用）。翌月末までに始まる入会予定を含み、翌月末より前の退会予定は除く。翌月末に休会中の生徒も除く ──
   const ny = tm === 12 ? ty + 1 : ty;
   const nm = tm === 12 ? 1 : tm + 1;
   const nextMonthStr = `${ny}-${String(nm).padStart(2, "0")}`;
   const nextEnd = `${nextMonthStr}-${String(lastDayOfMonth(ny, nm)).padStart(2, "0")}`;
-  const nextSummary = summarizeMonth(nextMonthStr, countableRecs.filter(r => isActiveAt(r, nextEnd)), SCHOOLS);
+  const nextSummary = summarizeMonth(nextMonthStr, countableRecs.filter(r => isActiveAt(r, nextEnd)), SCHOOLS, r => isOnLeaveAt(r, nextEnd, true));
 
-  // ── 入会・退会の月別人数（入会＝初回授業日の月、退会＝退会日の月。未来日の退会予定は数えない）────
+  // ── 入会・退会・休会・復帰の月別人数（入会＝初回授業日の月、退会＝退会日の月、休会＝休会開始日の月、復帰＝復帰日の月。
+  //    未来日の退会・休会・復帰の予定は数えない）────
   const movement = seitoTrend.map(t => {
     const row = { month: t.month };
-    for (const label of ["全体", ...SCHOOLS]) row[label] = { nyukai: 0, taikai: 0 };
+    for (const label of ["全体", ...SCHOOLS]) row[label] = { nyukai: 0, taikai: 0, kyukai: 0, fukki: 0 };
     return row;
   });
   const movementByMonth = Object.fromEntries(movement.map(r => [r.month, r]));
@@ -2173,6 +2214,10 @@ async function handleStaffStats(env) {
     const wd = rec["退会日"]?.value ?? "";
     const events = [[enrolledMonth, "nyukai"]];
     if (wd && wd <= todayStr) events.push([wd.slice(0, 7), "taikai"]);
+    const ks = rec["休会開始日"]?.value ?? "";
+    const fk = rec["復帰日"]?.value ?? "";
+    if (ks && ks <= todayStr) events.push([ks.slice(0, 7), "kyukai"]);
+    if (ks && fk && fk <= todayStr) events.push([fk.slice(0, 7), "fukki"]);
     for (const [month, kind] of events) {
       const row = movementByMonth[month];
       if (!row) continue;
@@ -2280,6 +2325,8 @@ async function handleStaffStats(env) {
     pl: buildPl(env.PL_CONFIG, SCHOOLS, feeTrend, seitoTrend, nextSummary),
     seito_count: seitoCount,
     seito_pending: seitoPending,
+    seito_kyukai: seitoKyukai,
+    kyukai_trend: kyukaiTrend,
     prev_month_total: prevMonthTotal,
     monthly,
     seito_trend: seitoTrend,
