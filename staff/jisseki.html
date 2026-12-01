@@ -185,12 +185,12 @@
       <!-- ②-4 入会・退会の月別人数 -->
       <div class="bg-white rounded-2xl shadow-sm p-4">
         <p class="text-sm font-bold text-gray-700">入会・退会・休会の月別人数<span class="jk-sfx"></span></p>
-        <p class="text-xs text-gray-400 mb-3">入会＝初回授業日の月、退会＝退会日の月、休会＝休会開始日の月、復帰＝復帰日の月</p>
+        <p class="text-xs text-gray-400 mb-3">入会＝初回授業日の月、退会＝退会日の月、休会＝休会開始日の月、復帰＝復帰日の月。左の棒＝入会＋復帰、右の棒＝退会＋休会（棒の上は合計）</p>
         <div class="jk-legend mb-2">
           <span><span class="jk-dot" style="background:#22c55e"></span>入会</span>
+          <span><span class="jk-dot" style="background:#38bdf8"></span>復帰</span>
           <span><span class="jk-dot" style="background:#fb923c"></span>退会</span>
           <span><span class="jk-dot" style="background:#94a3b8"></span>休会</span>
-          <span><span class="jk-dot" style="background:#38bdf8"></span>復帰</span>
         </div>
         <div id="move-chart" class="jk-chart"></div>
         <p id="move-summary" class="text-sm text-gray-700 mt-3"></p>
@@ -1190,10 +1190,10 @@
       const get = row => ({ nyukai: 0, taikai: 0, kyukai: 0, fukki: 0, ...(row[label] || {}) });
       const H = 210, padL = 30, padR = 10, padT = 22, padB = 40;
       const chartW = CHART_W - padL - padR, chartH = H - padT - padB;
-      const { step, n, yMax } = niceScale(Math.max(...rows.map(r => { const g = get(r); return Math.max(g.nyukai, g.taikai, g.kyukai, g.fukki); }), 1));
+      const { step, n, yMax } = niceScale(Math.max(...rows.map(r => { const g = get(r); return Math.max(g.nyukai + g.fukki, g.taikai + g.kyukai); }), 1));
       const groupW = chartW / rows.length;
-      // 入会・退会・休会・復帰の4本を並べる
-      const barW = Math.max(4, Math.min(24, groupW * 0.19));
+      // 「入会＋復帰」「退会＋休会」の2本を並べて、それぞれ積み上げる
+      const barW = Math.max(6, Math.min(30, groupW * 0.36));
       const gap = barW * 0.2;
       const fs = rows.length > 8 && CHART_W < 600 ? 9 : 12;
 
@@ -1202,12 +1202,27 @@
       rows.forEach((row, i) => {
         const { nyukai, taikai, kyukai, fukki } = get(row);
         const cx = padL + groupW * i + groupW / 2;
-        const x0 = cx - (barW * 4 + gap * 3) / 2;
-        [[nyukai, '#22c55e', '#16a34a'], [taikai, '#fb923c', '#ea580c'], [kyukai, '#94a3b8', '#475569'], [fukki, '#38bdf8', '#0284c7']]
-          .map(([v, fill, txt], k) => [v, x0 + k * (barW + gap), fill, txt]).forEach(([v, x, fill, txt]) => {
-          const h = v / yMax * chartH, y = padT + chartH - h;
-          svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}" rx="2"/>`;
-          if (v > 0) svg += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${txt}">${v}</text>`;
+        // 各本は [下の段, 上の段]。値, 塗り, 段の中の文字色
+        [
+          { x: cx - gap / 2 - barW, total: '#16a34a', onlyTop: '#0284c7', parts: [[nyukai, '#22c55e', '#fff'], [fukki, '#38bdf8', '#0c4a6e']] },
+          { x: cx + gap / 2,        total: '#ea580c', onlyTop: '#475569', parts: [[taikai, '#fb923c', '#fff'], [kyukai, '#94a3b8', '#1e293b']] }
+        ].forEach(({ x, total, onlyTop, parts }) => {
+          const sum = parts.reduce((acc, [v]) => acc + v, 0);
+          if (sum <= 0) return;
+          const mx = (x + barW / 2).toFixed(1);
+          const stacked = parts.filter(([v]) => v > 0).length > 1;
+          let base = padT + chartH;
+          parts.forEach(([v, fill, inner]) => {
+            if (v <= 0) return;
+            const h = v / yMax * chartH;
+            base -= h;
+            svg += `<rect x="${x.toFixed(1)}" y="${base.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}" stroke="#fff" stroke-width="0.5"/>`;
+            // 2段の時だけ内訳を段の中に出す（低すぎる段は省く）
+            if (stacked && h >= 9) svg += `<text x="${mx}" y="${(base + h / 2 + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" fill="${inner}">${v}</text>`;
+          });
+          // 棒の上は合計。1段だけの時はその段の色にする
+          const color = !stacked && parts[1][0] > 0 ? onlyTop : total;
+          svg += `<text x="${mx}" y="${(base - 4).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${color}">${sum}</text>`;
         });
         svg += monthLabel(row.month, i, cx, H);
       });
