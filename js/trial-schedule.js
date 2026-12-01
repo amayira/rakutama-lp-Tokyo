@@ -25,6 +25,12 @@ const FALLBACK_JUGYO_BY_CLASSROOM = {
     { name: '中村校(木)16時クラス' },
     { name: '中村校(木)17時クラス' },
   ],
+  '東武練馬校': [
+    { name: '東武練馬校(火)16時15分クラス' },
+    { name: '東武練馬校(火)17時15分クラス' },
+    { name: '東武練馬校(金)16時15分クラス' },
+    { name: '東武練馬校(金)17時15分クラス' },
+  ],
 };
 
 const JP_TO_DAY = { '日': 0, '月': 1, '火': 2, '水': 3, '木': 4, '金': 5, '土': 6 };
@@ -173,13 +179,30 @@ function buildTimeSelectForChosenDate(timeSel, byDay, dateLabel) {
 }
 
 function applyPreferenceDropdownsForSchedule(byDay, noClassroomYet, classroom) {
+  // 同じ教室のまま描き直す場合（広告LPの先行描画→API応答での再描画）は、選択済みの日時を可能な範囲で保持する
+  const sameClassroom = !!classroom && classroom === currentClassroom;
+  const prefs = ['pref1', 'pref2'].map(p => ({
+    date: document.getElementById(`${p}-date`),
+    time: document.getElementById(`${p}-time`),
+  }));
+  const prev = prefs.map(({ date, time }) => ({ d: date.value, t: time.value }));
+
   currentClassroom = classroom || null;
   lastJugyoByDay = (byDay && byDay.size) ? byDay : null;
   const allowed = lastJugyoByDay ? new Set(lastJugyoByDay.keys()) : null;
-  buildDateSelectForSchedule(document.getElementById('pref1-date'), allowed, noClassroomYet, currentClassroom);
-  buildDateSelectForSchedule(document.getElementById('pref2-date'), allowed, noClassroomYet, currentClassroom);
-  buildTimeSelectForChosenDate(document.getElementById('pref1-time'), lastJugyoByDay, '');
-  buildTimeSelectForChosenDate(document.getElementById('pref2-time'), lastJugyoByDay, '');
+  prefs.forEach(({ date, time }) => {
+    buildDateSelectForSchedule(date, allowed, noClassroomYet, currentClassroom);
+    buildTimeSelectForChosenDate(time, lastJugyoByDay, '');
+  });
+
+  if (!sameClassroom) return;
+  prefs.forEach(({ date, time }, i) => {
+    const { d, t } = prev[i];
+    if (!d || ![...date.options].some(o => o.value === d)) return;
+    date.value = d;
+    buildTimeSelectForChosenDate(time, lastJugyoByDay, d);
+    if (t && [...time.options].some(o => o.value === t)) time.value = t;
+  });
 }
 
 function mergePreferredDatetimeForKintone() {

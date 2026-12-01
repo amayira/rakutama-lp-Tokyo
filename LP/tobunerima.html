@@ -26,7 +26,7 @@ fbq('track','PageView');
 <meta name="description" content="東武練馬エリアのそろばん教室。年中さんから通えます。無料体験受付中、体験当日のお手続きで入会金無料。">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/Pictures/favicon.png">
-<link rel="preload" as="image" href="/Pictures/fv.webp">
+<link rel="preload" as="image" href="/Pictures/tobunerima_inside.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
@@ -209,6 +209,42 @@ img{max-width:100%;height:auto;display:block}
 .ac-links a.line{background:#06C755}
 .ft-copy{text-align:center;font-size:11px;color:#888;padding:14px 0 6px}
 .ft-copy a{color:#888}
+/* MV A案（地元・具体情報型） */
+.hd{padding:8px 14px 4px}
+.hd .walk{width:58px;height:58px;font-size:9.5px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--sky)}
+.hd .walk b{font-size:13px}
+.mva{background:linear-gradient(#fff 0,#fff 34%,#E0F2F7 34%);padding-bottom:18px}
+.mva-catch{text-align:center;padding:2px 12px 10px}
+.mva-catch h1{font-weight:800;line-height:1.3;color:var(--ink);font-size:20px}
+.mva-catch h1 span{display:block;color:var(--primary-d);font-size:30px;letter-spacing:.01em}
+.mva-catch p{font-weight:700;font-size:13px;margin-top:6px;line-height:1.55}
+.mva-catch p em{font-style:normal;color:var(--secondary-d);font-weight:800}
+.mva-photo{position:relative;display:block;margin:0 12px;border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.mva-photo img.room{width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 60%}
+.mva-tag{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);color:var(--primary-d);font-weight:800;font-size:12px;border-radius:999px;padding:2px 10px}
+.mva-teacher{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);border-radius:999px;padding:4px 12px 4px 4px;font-weight:800;font-size:12px;color:var(--ink)}
+.mva-teacher img{width:40px;height:40px;border-radius:50%}
+.chips{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 12px 12px}
+.chips li{background:#fff;border-radius:12px;padding:5px 10px;font-weight:800;font-size:13px;line-height:1.35}
+.chips li span{display:block;color:var(--primary);font-size:10.5px}
+.chips li small{font-size:10.5px;font-weight:700;color:#555}
+.btn .sub{display:block;font-size:12px;font-weight:700;opacity:.95}
+.btn-mv{flex-direction:row;line-height:1.3}
+.mv-next{text-align:center;font-size:12.5px;font-weight:700;margin-top:8px}
+.mv-next b{color:var(--primary-d)}
+.cp-ttl{font-size:26px}
+.cp-or{font-weight:800;font-size:14px;margin:2px 0}
+.cp-row .v.t{font-size:34px}
+.cp-note{text-align:left;line-height:1.7}
+.fl{background:#fff;padding:26px 16px 8px}
+.fl h2{text-align:center;font-weight:800;font-size:22px;margin-bottom:14px}
+.fl ol{list-style:none;display:flex;flex-direction:column;gap:10px}
+.fl li{display:flex;gap:12px;align-items:flex-start;background:#F4FAFC;border-radius:14px;padding:12px}
+.fl li i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
+.fl li b{display:block;font-size:15px;color:var(--teal-d)}
+.fl li p{font-size:13px;line-height:1.7}
+.fee.fee3{grid-template-columns:1fr 1fr 1fr}
+.fee.fee3 b{font-size:21px}
 /* responsive */
 @media (max-width:360px){
   .mv-catch p{font-size:19px}.mv-catch p small{font-size:14px}.mv-catch .big{font-size:42px}
@@ -234,20 +270,25 @@ img{max-width:100%;height:auto;display:block}
   <div class="walk">東武練馬駅<br>より<br><b>徒歩2分</b></div>
 </header>
 
-<!-- MV -->
-<section class="mv">
-  <div class="mv-catch">
-    <p>計算が苦手なお子さまと<br><small>算数に自信がない</small>お子さまが</p>
-    <p class="big">主役です！</p>
+<!-- MV（A案：地元・具体情報型） -->
+<section class="mv mva">
+  <div class="mva-catch">
+    <h1><span>東武練馬駅 徒歩2分。</span>放課後のそろばん教室</h1>
+    <p>11/13に開校したばかりの新しい教室です。<br><em><span class="js-month">12</span>月の無料体験、受付中</em></p>
   </div>
-  <div class="mv-photo">
-    <img src="/Pictures/fv.webp" alt="そろばんを弾く男の子" width="1200" height="900" fetchpriority="high">
-    <p class="mv-hand">お子さまのチャレンジを<br>応援します！</p>
-  </div>
-  <div class="mv-ribbons">
-    <span class="ribbon">集中力と計算力を楽しく伸ばす</span>
-    <span class="ribbon"><em>楽珠そろばん</em>の指導をぜひ、お試しください！</span>
-  </div>
+  <a href="#form" class="mva-photo" aria-label="無料体験の申し込みフォームへ">
+    <img class="room" src="/Pictures/tobunerima_inside.webp" alt="東武練馬校の教室（D-Base東武練馬 Studio3・鏡張りのスタジオ）" width="800" height="533" fetchpriority="high">
+    <span class="mva-tag">実際の教室（D-Base東武練馬 Studio3）</span>
+    <span class="mva-teacher"><img src="/Pictures/narita_tobunerima_face.webp" alt="成田 幸子 先生" width="40" height="40">担当：成田 先生</span>
+  </a>
+  <ul class="chips">
+    <li><span>授業（各55分）</span>火・金 16:15〜／17:15〜</li>
+    <li><span>月謝</span>週1回 月6,050円〜</li>
+    <li><span>対象</span>年中〜小6</li>
+    <li><span>近くの小学校</span>北町小 徒歩7分<br>北野小 徒歩8分</li>
+  </ul>
+  <a href="#form" class="btn btn-mv" id="mv-cta"><span>無料体験を申し込む<span class="sub">約30分・持ち物不要</span></span><i>➜</i></a>
+  <p class="mv-next">直近の体験日：<b id="next-dates">毎週 火・金 16:15／17:15</b></p>
 </section>
 
 <!-- 月の無料体験会 -->
@@ -256,7 +297,6 @@ img{max-width:100%;height:auto;display:block}
   <div class="ev-g">
     <p class="ev-sub">各コマ限定5名・定員になり次第受付終了！</p>
     <p class="ev-sub ev-next"><span class="js-next-month">12</span>月分も受付中！</p>
-    <a href="#form" class="btn">体験日はコチラ <i>➜</i></a>
   </div>
 </section>
 
@@ -269,16 +309,26 @@ img{max-width:100%;height:auto;display:block}
   <div class="kv"><span class="k">開催日</span><span class="v">毎週火・金曜日の授業時間内</span></div>
   <p class="tr-note">体験で使ったテキストはそのままお持ち帰りいただけます</p>
 </section>
-<div class="btn-band"><a href="#form" class="btn">体験日はコチラから <i>➜</i></a></div>
 
-<!-- 特別入会キャンペーン -->
+<!-- 開校キャンペーン（トップ・/trial と同じ内容） -->
 <p class="join-head">教室が気に入ったら<br>ぜひご入会ください！！</p>
 <section class="cp">
-  <p class="cp-ttl">特別入会キャンペーン！</p>
-  <p class="cp-pill">体験<b>当日</b>の入会限定で！</p>
+  <p class="cp-ttl">開校キャンペーン実施中！</p>
+  <p class="cp-pill">初回体験<b>当日</b>のお申込みで選べる特典</p>
   <div class="cp-row"><span class="l">入会金<small>税込5,500円</small></span><span class="v"><small>¥</small>0</span></div>
-  <div class="cp-row"><span class="l">初期費用<small>入会金・登録料・教材費</small></span><span class="v"><s>9,900円</s>4,400<small>円</small></span></div>
-  <p class="cp-note">※そろばん経験者の方は初期教材費（3,300円）が不要です。</p>
+  <p class="cp-or">または</p>
+  <div class="cp-row"><span class="l">2回目の体験<small>通常授業55分</small></span><span class="v t">無料</span></div>
+  <p class="cp-note">※特典はどちらか1つをお選びいただけます。<br>※入会時の初期費用（データ登録料1,100円・初期教材費3,300円を含む・税込）：入会金無料を選んだ場合 4,400円／2回目無料体験を選んだ場合 9,900円<br>※そろばん経験者の方は初期教材費（3,300円）が不要です。</p>
+</section>
+
+<!-- 体験の流れ（/trial と同じ流れ） -->
+<section class="fl">
+  <h2>体験の流れ</h2>
+  <ol>
+    <li><i>1</i><div><b>フォームで申し込み</b><p>下のフォームに、ご都合のよい日時（第2希望まで）を入力して送信してください。</p></div></li>
+    <li><i>2</i><div><b>担当者から日時確定のご連絡</b><p>電話またはメールでご連絡し、体験日時を確定します。</p></div></li>
+    <li><i>3</i><div><b>当日は手ぶらで来校</b><p>体験授業は約30分。テキストはそのままお持ち帰りいただけます。入会のご説明はご希望の方にだけ行います。</p></div></li>
+  </ol>
 </section>
 
 <!-- 申込フォーム -->
@@ -294,7 +344,7 @@ img{max-width:100%;height:auto;display:block}
       <div class="hidden"><select id="classroom" disabled><option>東武練馬校</option></select></div>
 
       <div id="schedule-section" class="hidden">
-        <div id="schedule-spinner" class="hidden">読み込み中...</div>
+        <div id="schedule-spinner" class="hidden">最新の開講情報を確認中…</div>
         <div id="schedule-list"></div>
       </div>
 
@@ -418,7 +468,7 @@ img{max-width:100%;height:auto;display:block}
     <img src="/Pictures/narita_tobunerima.webp" alt="成田 幸子先生" width="110" height="130" loading="lazy">
     <div>
       <p class="nm"><small>東武練馬校 担当</small>成田 幸子 先生</p>
-      <p>保育園で働いてきた経験を活かし、一人ひとりのペースを大切にしながら、集中力と自信を育てる教室をつくっていきます。</p>
+      <p>保育園で働く中で体を痛めてしまい、一度は現場を離れましたが、「子どもと関わる仕事を諦めたくない」という気持ちから、そろばん講師の道を選びました。東武練馬という地域で、一人ひとりのペースを大切にしながら、集中力と自信を育てる教室をつくっていきたいと思っています。</p>
     </div>
   </div>
 </section>
@@ -437,11 +487,12 @@ img{max-width:100%;height:auto;display:block}
         <p>火曜日<br>16:15〜17:10／17:15〜18:10</p><p>金曜日<br>16:15〜17:10／17:15〜18:10</p>
       </div>
     </div>
-    <div class="fee">
-      <div><p class="t">月謝 週1回</p><b>6,050<small>円</small></b></div>
-      <div><p class="t">月謝 週2回</p><b>7,700<small>円</small></b></div>
+    <div class="fee fee3">
+      <div><p class="t">週1回</p><b>6,050<small>円</small></b></div>
+      <div><p class="t">週2回</p><b>7,700<small>円</small></b></div>
+      <div><p class="t">週3回</p><b>8,800<small>円</small></b></div>
     </div>
-    <p class="fee-note">※別途、事務教材費550円/月がかかります。</p>
+    <p class="fee-note">※月謝（税込）。別途、事務教材費550円/月がかかります（そろばん未経験の方は入会初月・2ヶ月目は不要）。<br>※週3回コースの通い方は体験の際にご相談ください。</p>
   </div>
 </section>
 
@@ -488,13 +539,13 @@ img{max-width:100%;height:auto;display:block}
 </div>
 
 <!-- 固定CTA -->
-<div class="fixed-cta" id="fixed-cta"><a href="#form" class="btn">体験日はコチラから <i>➜</i></a></div>
+<div class="fixed-cta" id="fixed-cta" style="display:none"><a href="#form" class="btn">無料体験を申し込む <i>➜</i></a></div>
 
 <script>
   // 当月表示（体験会タイトル）
   (function(){var m=new Date().toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric'}).replace(/\D/g,'');document.querySelectorAll('.js-month').forEach(function(e){e.textContent=m;});var n=(parseInt(m,10)%12)+1;document.querySelectorAll('.js-next-month').forEach(function(e){e.textContent=n;});})();
-  // フォームが見えている間は固定ボタンを隠す
-  (function(){var f=document.getElementById('form'),c=document.getElementById('fixed-cta');if(!('IntersectionObserver' in window))return;new IntersectionObserver(function(es){c.style.display=es[0].isIntersecting?'none':'';}).observe(f);})();
+  // MVのボタンかフォームが見えている間は固定ボタンを隠す（ファーストビューのCTAを1つにする）
+  (function(){var c=document.getElementById('fixed-cta');if(!('IntersectionObserver' in window)){c.style.display='';return;}var vis=new Set();var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)vis.add(e.target);else vis.delete(e.target);});c.style.display=vis.size?'none':'';});['form','mv-cta'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el);});})();
 
   // この広告ページで固定する教室。共通JS（trial-schedule.js）は ?school= で教室を事前選択するため、URLに付けてから初期化する
   const SCHOOL = '東武練馬校';
@@ -512,6 +563,30 @@ img{max-width:100%;height:auto;display:block}
 <script src="/js/trial-schedule.js"></script>
 <script>
   initTrialSchedule({ classroomSelectId: 'classroom', minDateMode: 'nextDay18' });
+  // API（教室マスタ→授業マスタ）の応答を待たずに日付を選べるよう、trial-schedule.js のフォールバック時間割で先に描画しておく。
+  // 応答が来たら最新内容で描き直す（選んだ日時がまだ選べるなら保持される）
+  applyPreferenceDropdownsForSchedule(parseJugyoClassesToSchedule(FALLBACK_JUGYO_BY_CLASSROOM[SCHOOL]), false, SCHOOL);
+
+  // MVの「直近の体験日」をフォームの日付の選択肢と連動させる（休校日はフォーム側で除外済み）
+  (function () {
+    const sel = document.getElementById('pref1-date');
+    const out = document.getElementById('next-dates');
+    function render() {
+      const opts = [...sel.options].filter(o => o.value).slice(0, 2);
+      if (!opts.length) return;
+      const times = new Set();
+      const dates = opts.map(o => {
+        const m = o.value.match(/(\d+)月(\d+)日\((.)\)/);
+        if (!m) return o.textContent;
+        const t = lastJugyoByDay && lastJugyoByDay.get(JP_TO_DAY[m[3]]);
+        if (t) t.forEach(x => times.add(x));
+        return `${m[1]}/${m[2]}(${m[3]})`;
+      });
+      out.textContent = dates.join('・') + (times.size ? ' ' + [...times].sort().join('／') : '');
+    }
+    render();
+    new MutationObserver(render).observe(sel, { childList: true });
+  })();
 
   document.querySelectorAll('input[name="experience"]').forEach(radio => {
     radio.addEventListener('change', () => {
