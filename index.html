@@ -18,6 +18,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&text=%E7%B7%B4%E9%A6%AC%E5%8C%BA%E5%86%85%E6%95%99%E5%AE%A4%E6%95%B06No.1%E2%80%BB%20&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/tailwind.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -165,6 +166,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             .badge-hero-icon { width: 36px; height: 36px; font-size: 14px; }
         }
 
+        /* ---- 教室数No.1バッジ ---- */
+        .no1-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .no1-badge { display: block; flex-shrink: 0; width: 136px; height: auto; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.22)); }
+        .no1-serif { font-family: 'Noto Serif JP', 'Hiragino Mincho ProN', serif; font-weight: 700; }
+        /* PC：バッジは写真コラージュ（高さ460px）の左上、注記は左列の下。基準は親の.fade-in（左右の列は上下中央ぞろえ） */
+        @media (min-width: 1024px) {
+            .no1-wrap { display: contents; }
+            .no1-badge { position: absolute; z-index: 10; left: calc(100% + 24px); top: calc(50% - 246px); width: 150px; }
+            .no1-wrap p { position: absolute; left: 0; top: calc(100% + 14px); width: 100%; }
+        }
+
         /* ---- hero text shadow ---- */
         .hero-text h1 { text-shadow: none; }
         .hero-text p  { text-shadow: 0 1px 5px rgba(0,0,0,0.4); }
@@ -229,12 +241,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <!-- テキスト -->
             <div class="fade-in text-white hero-text">
                 <!-- 練馬区No.1 -->
-                <div class="mb-5">
-                    <div class="inline-flex items-center gap-2 bg-white rounded-full pl-2 pr-4 py-1.5 shadow-md">
-                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-secondary text-white text-xs"><i class="fa-solid fa-crown"></i></span>
-                        <span class="font-display font-black text-sm md:text-base" style="color:#1f2937;">練馬区内 教室数<span class="text-secondary">No.1</span><span class="text-gray-500 text-xs md:text-sm">（6教室）</span><span class="text-gray-500 text-xs align-top">※</span></span>
-                    </div>
-                    <p class="text-white/80 text-[10px] md:text-xs leading-snug mt-1.5">※2026年12月1日時点・当教室調べ。練馬区内のそろばん教室の運営者別教室数（公開情報をもとに集計）。<a href="access#no1" class="underline hover:text-white">調査方法</a></p>
+                <div class="no1-wrap">
+                    <svg class="no1-badge" viewBox="0 0 320 300" role="img" aria-label="練馬区内 教室数No.1（6教室）※">
+                        <defs>
+                            <linearGradient id="no1Gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9961F"/><stop offset=".35" stop-color="#F6DC80"/><stop offset=".65" stop-color="#D4A32C"/><stop offset="1" stop-color="#A87612"/></linearGradient>
+                            <linearGradient id="no1Red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5342B"/><stop offset="1" stop-color="#B3121B"/></linearGradient>
+                        </defs>
+                        <circle cx="160" cy="150" r="148" fill="#fff"/>
+                        <g id="no1Laurel" fill="url(#no1Gold)"><path d="M131.2 274.7A128 128 0 0 1 103.9 35.0" fill="none" stroke="url(#no1Gold)" stroke-width="3" stroke-linecap="round"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(120.4 271.7) rotate(162) scale(1.00)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(120.4 271.7) rotate(234) scale(1.00)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(98.1 262.0) rotate(173) scale(0.97)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(98.1 262.0) rotate(245) scale(0.97)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(78.0 248.3) rotate(184) scale(0.94)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(78.0 248.3) rotate(256) scale(0.94)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(60.9 231.0) rotate(195) scale(0.91)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(60.9 231.0) rotate(267) scale(0.91)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(47.3 210.7) rotate(206) scale(0.87)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(47.3 210.7) rotate(278) scale(0.87)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(37.9 188.3) rotate(217) scale(0.84)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(37.9 188.3) rotate(289) scale(0.84)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(32.8 164.5) rotate(228) scale(0.81)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(32.8 164.5) rotate(300) scale(0.81)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(32.4 140.1) rotate(238) scale(0.78)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(32.4 140.1) rotate(310) scale(0.78)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(36.6 116.2) rotate(249) scale(0.75)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(36.6 116.2) rotate(321) scale(0.75)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(45.2 93.4) rotate(260) scale(0.71)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(45.2 93.4) rotate(332) scale(0.71)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(58.0 72.7) rotate(271) scale(0.68)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(58.0 72.7) rotate(343) scale(0.68)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(74.5 54.8) rotate(282) scale(0.65)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(74.5 54.8) rotate(354) scale(0.65)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(94.1 40.3) rotate(293) scale(0.62)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(94.1 40.3) rotate(365) scale(0.62)"/><path d="M0 0C6-7 17-7 25 0C17 7 6 7 0 0Z" transform="translate(103.9 35.0) rotate(334) scale(.62)"/></g>
+                        <use href="#no1Laurel" transform="matrix(-1 0 0 1 320 0)" fill="url(#no1Gold)"/>
+                        <!-- 王冠 -->
+                        <g fill="url(#no1Gold)">
+                            <path d="M126 65L118 28L142 45L160 18L178 45L202 28L194 65Z"/>
+                            <rect x="126" y="68" width="68" height="8" rx="2"/>
+                            <circle cx="118" cy="26" r="5"/><circle cx="160" cy="15" r="6"/><circle cx="202" cy="26" r="5"/>
+                        </g>
+                        <g class="no1-serif" text-anchor="middle" fill="#8A5E14">
+                            <text x="160" y="111" font-size="26">練馬区内 教室数</text>
+                            <text x="160" y="192" font-size="86" textLength="176" lengthAdjust="spacingAndGlyphs">No.1</text>
+                        </g>
+                        <!-- リボン -->
+                        <path d="M62 218L16 224L34 244L20 266L72 258Z" fill="#9E0F17"/>
+                        <path d="M258 218L304 224L286 244L300 266L248 258Z" fill="#9E0F17"/>
+                        <path d="M46 214Q160 198 274 214L274 252Q160 236 46 252Z" fill="url(#no1Red)"/>
+                        <path d="M50 219Q160 203 270 219M50 247Q160 231 270 247" fill="none" stroke="#F6DC80" stroke-width="1.5"/>
+                        <text class="no1-serif" x="160" y="236" font-size="28" fill="#fff" text-anchor="middle">6教室<tspan font-size="18" dy="-6">※</tspan></text>
+                    </svg>
+                    <p class="text-white/80 text-[10px] leading-snug" style="margin:0;">※2026年12月1日時点・当教室調べ。練馬区内のそろばん教室の運営者別教室数（公開情報をもとに集計）。<a href="access#no1" class="underline hover:text-white">調査方法</a></p>
                 </div>
                 <h1 class="font-display text-4xl md:text-4xl font-black mb-5" style="line-height:1.8;">
                     <span style="background:#fff; padding:4px 12px 4px 8px; display:inline; -webkit-box-decoration-break:clone; box-decoration-break:clone; color:#374151;">毎日の積み重ねが、<br class="md:hidden">一生ものの<br class="md:hidden"><span style="color:#4A96AE;">「自信」</span>に。</span>
