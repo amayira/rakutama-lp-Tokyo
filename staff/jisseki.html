@@ -791,7 +791,7 @@
         `<span><span class="jk-dot" style="background:${MA_SHORT_COLOR}"></span>短期（直近7日の平均を28日換算）</span>` +
         `<span><span class="jk-dot" style="background:${MA_LONG_COLOR}"></span>長期（直近28日の平均）</span>`;
 
-      const H = 220, padL = 30, padR = 10, padT = 18, padB = 36;
+      const H = 220, padL = 30, padR = 36, padT = 18, padB = 36;   // 右の余白は最新値ラベル用
       const chartW = CHART_W - padL - padR, chartH = H - padT - padB;
       const n = dates.length;
       const maxVal = Math.max(...short.filter(v => v !== null), ...long.filter(v => v !== null), 1);
@@ -826,11 +826,24 @@
         });
         if (path) svg += `<path d="${path}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
       });
+      const last = n - 1, s = short[last], l = long[last];
+      const f = v => v === null ? '―' : (Math.round(v * 10) / 10).toString();
+      // 最新値（右端）だけ数値ラベルを出す。2本が近い時は上下にずらして重ならないようにする
+      const tags = [[s, MA_SHORT_COLOR], [l, MA_LONG_COLOR]]
+        .filter(([v]) => v !== null)
+        .map(([v, color]) => ({ v, color, y: yAt(v) }))
+        .sort((a, b) => a.y - b.y);
+      if (tags.length === 2 && tags[1].y - tags[0].y < 14) {
+        const mid = (tags[0].y + tags[1].y) / 2;
+        tags[0].y = mid - 7; tags[1].y = mid + 7;
+      }
+      tags.forEach(t => {
+        svg += `<circle cx="${xAt(last).toFixed(1)}" cy="${yAt(t.v).toFixed(1)}" r="3" fill="${t.color}"/>`;
+        svg += `<text x="${(xAt(last) + 6).toFixed(1)}" y="${(t.y + 4).toFixed(1)}" font-size="12" font-weight="700" fill="${t.color}" stroke="#fff" stroke-width="3" paint-order="stroke">${f(t.v)}</text>`;
+      });
       svg += '</svg>';
       container.innerHTML = svg;
 
-      const last = n - 1, s = short[last], l = long[last];
-      const f = v => v === null ? '―' : (Math.round(v * 10) / 10).toString();
       summary.innerHTML = `直近（${esc(dates[last].replace(/-/g, '/'))}時点）：短期 <b style="color:${MA_SHORT_COLOR}">${f(s)}件／28日</b>、長期 <b style="color:${MA_LONG_COLOR}">${f(l)}件／28日</b>`;
     }
 
