@@ -107,6 +107,7 @@
             <p class="text-sm text-gray-400 mb-0.5">名</p>
           </div>
           <div id="st-pending" class="text-xs text-gray-400"></div>
+          <div id="st-kyukai" class="text-xs text-gray-400"></div>
           <div id="st-trend" class="mt-1 text-xs font-medium"></div>
         </div>
         <div id="schoolCards" style="display:contents"></div>
@@ -129,13 +130,13 @@
         <div id="pl-chart" class="jk-chart mb-2"></div>
         <div class="overflow-x-auto"><table class="pl-table" id="pl-trend"></table></div>
         <p id="pl-warn" class="hidden text-xs text-red-500 mt-2"></p>
-        <p class="jk-note">今月は月末までの入会予定を含みます。平均単価は月謝0円の生徒を除いて計算します。過去の月も現在の月謝・会場費・人件費・ロイヤリティで計算し、開校前の校は含みません。見立ては、今わかっている入会予定・退会予定を反映した翌月末の生徒数で計算します（これから増える分は含みません）。決済手数料・広告費・教材費・初期費用の売上は入っていません。損益分岐は、その校の粗利が0円以上になる生徒数です。</p>
+        <p class="jk-note">今月は月末までの入会予定を含みます。休会中（各月末時点）の生徒は生徒数・売上に含みません。平均単価は月謝0円の生徒を除いて計算します。過去の月も現在の月謝・会場費・人件費・ロイヤリティで計算し、開校前の校は含みません。見立ては、今わかっている入会予定・退会予定・休会・復帰予定を反映した翌月末の生徒数で計算します（これから増える分は含みません）。決済手数料・広告費・教材費・初期費用の売上は入っていません。損益分岐は、その校の粗利が0円以上になる生徒数です。</p>
       </div>
 
       <!-- ① 在籍生徒数の推移 -->
       <div class="bg-white rounded-2xl shadow-sm p-4">
         <p class="text-sm font-bold text-gray-700">在籍生徒数の推移</p>
-        <p class="text-xs text-gray-400 mb-3">各月末時点の人数（今月は月末までの入会予定を含む。来月以降の入会は含まない）</p>
+        <p class="text-xs text-gray-400 mb-3">各月末時点の人数（今月は月末までの入会予定を含む。来月以降の入会は含まない）。休会中の生徒は灰色で上に積み、数字は休会を除いた人数です</p>
         <div id="enroll-legend" class="jk-legend mb-2"></div>
         <div id="enroll-chart" class="jk-chart"></div>
       </div>
@@ -183,11 +184,13 @@
 
       <!-- ②-4 入会・退会の月別人数 -->
       <div class="bg-white rounded-2xl shadow-sm p-4">
-        <p class="text-sm font-bold text-gray-700">入会・退会の月別人数<span class="jk-sfx"></span></p>
-        <p class="text-xs text-gray-400 mb-3">入会＝初回授業日の月、退会＝退会日の月</p>
+        <p class="text-sm font-bold text-gray-700">入会・退会・休会の月別人数<span class="jk-sfx"></span></p>
+        <p class="text-xs text-gray-400 mb-3">入会＝初回授業日の月、退会＝退会日の月、休会＝休会開始日の月、復帰＝復帰日の月</p>
         <div class="jk-legend mb-2">
           <span><span class="jk-dot" style="background:#22c55e"></span>入会</span>
           <span><span class="jk-dot" style="background:#fb923c"></span>退会</span>
+          <span><span class="jk-dot" style="background:#94a3b8"></span>休会</span>
+          <span><span class="jk-dot" style="background:#38bdf8"></span>復帰</span>
         </div>
         <div id="move-chart" class="jk-chart"></div>
         <p id="move-summary" class="text-sm text-gray-700 mt-3"></p>
@@ -209,7 +212,7 @@
           <p class="text-sm font-bold text-gray-700">学年別の生徒構成<span class="jk-sfx"></span></p>
           <p class="text-xs text-gray-400" id="grade-total"></p>
         </div>
-        <p class="text-xs text-gray-400 mb-2">現在在籍している生徒の人数（入会予定を含む）</p>
+        <p class="text-xs text-gray-400 mb-2">現在在籍している生徒の人数（入会予定を含む。休会中は含まない）</p>
         <div id="grade-chart"></div>
       </div>
 
@@ -219,14 +222,14 @@
           <p class="text-sm font-bold text-gray-700">コース別の割合<span class="jk-sfx"></span></p>
           <p class="text-xs text-gray-400" id="course-total"></p>
         </div>
-        <p class="text-xs text-gray-400 mb-2">現在在籍している生徒の週あたりの通塾回数（入会予定を含む）</p>
+        <p class="text-xs text-gray-400 mb-2">現在在籍している生徒の週あたりの通塾回数（入会予定を含む。休会中は含まない）</p>
         <div id="course-chart"></div>
       </div>
 
       <!-- ④-4 曜日・コマ別の在籍人数 -->
       <div class="bg-white rounded-2xl shadow-sm p-4">
         <p class="text-sm font-bold text-gray-700">曜日・コマ別の充足率<span class="jk-sfx"></span></p>
-        <p class="text-xs text-gray-400 mb-3">現在在籍している生徒数（入会予定を含む）÷ 定員（1コマ10名）。曜日と時間帯ごとの充足率</p>
+        <p class="text-xs text-gray-400 mb-3">現在在籍している生徒数（入会予定を含む。休会中は含まない）÷ 定員（1コマ10名）。曜日と時間帯ごとの充足率</p>
         <div id="slot-chart"></div>
         <p class="jk-note">週2回の生徒は2つのコマに1人ずつ数えています（延べ人数）。1コマの定員は10名として計算し、開講していない曜日は「―」です。</p>
       </div>
@@ -393,6 +396,9 @@
       const pend = data.seito_pending || {};
       document.getElementById('st-total').textContent = seito_count.total;
       document.getElementById('st-pending').textContent = pend.total ? `うち入会予定 ${pend.total}名（初回授業日が未来）` : '';
+      // 休会中の生徒は在籍数に含めず、別に人数だけ出す
+      const kyu = data.seito_kyukai || {};
+      document.getElementById('st-kyukai').textContent = kyu.total ? `ほか休会中 ${kyu.total}名（在籍数・売上に含みません）` : '';
       document.getElementById('schoolCards').innerHTML = schools.map(s => `
         <div class="bg-white rounded-2xl shadow-sm p-4">
           <p class="text-xs mb-1" style="color:${schoolColor(s)}">${esc(s)}</p>
@@ -401,6 +407,7 @@
             <p class="text-xs text-gray-400 mb-0.5">名</p>
           </div>
           ${pend[s] ? `<p class="text-xs text-gray-400">うち入会予定 ${pend[s]}名</p>` : ''}
+          ${kyu[s] ? `<p class="text-xs text-gray-400">ほか休会中 ${kyu[s]}名</p>` : ''}
         </div>`).join('');
 
       // 先月末比
@@ -661,6 +668,7 @@
     }
 
     // ── ① 在籍生徒数の推移（校別積み上げ棒） ───────────────────────
+    const KYUKAI_COLOR = '#cbd5e1';
     function renderEnrollChart() {
       const container = document.getElementById('enroll-chart');
       const legend = document.getElementById('enroll-legend');
@@ -670,11 +678,14 @@
         container.innerHTML = '<p class="jk-empty">データがありません</p>';
         return;
       }
-      legend.innerHTML = schools.map(s => `<span><span class="jk-dot" style="background:${schoolColor(s)}"></span>${esc(s)}</span>`).join('');
+      legend.innerHTML = schools.map(s => `<span><span class="jk-dot" style="background:${schoolColor(s)}"></span>${esc(s)}</span>`).join('') +
+        `<span><span class="jk-dot" style="background:${KYUKAI_COLOR}"></span>休会中</span>`;
+      // 休会人数（seito_trend と同じ月の並び）。古いAPIでは無いので0扱い
+      const kyuByMonth = Object.fromEntries((statsData.kyukai_trend || []).map(r => [r.month, r['全体'] || 0]));
 
       const H = 230, padL = 30, padR = 10, padT = 26, padB = 40;
       const chartW = CHART_W - padL - padR, chartH = H - padT - padB;
-      const { step, n, yMax } = niceScale(Math.max(...trend.map(r => r['全体'] || 0)));
+      const { step, n, yMax } = niceScale(Math.max(...trend.map(r => (r['全体'] || 0) + (kyuByMonth[r.month] || 0))));
       const groupW = chartW / trend.length;
       const barW = Math.min(80, groupW * 0.62);
 
@@ -692,6 +703,14 @@
           if (h >= 15) svg += `<text x="${cx.toFixed(1)}" y="${(y + h / 2 + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${v}</text>`;
           acc += v;
         });
+        const kv = kyuByMonth[row.month] || 0;
+        if (kv) {
+          const h = kv / yMax * chartH;
+          const y = padT + chartH * (1 - (acc + kv) / yMax);
+          svg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${KYUKAI_COLOR}" stroke="#fff" stroke-width="1"/>`;
+          if (h >= 15) svg += `<text x="${cx.toFixed(1)}" y="${(y + h / 2 + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">休${kv}</text>`;
+          acc += kv;
+        }
         const total = row['全体'] || 0;
         const ty = padT + chartH * (1 - Math.max(acc, total) / yMax);
         svg += `<text x="${cx.toFixed(1)}" y="${(ty - 5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#374151">${total}</text>`;
@@ -1155,21 +1174,24 @@
         summary.textContent = '';
         return;
       }
-      const get = row => row[label] ?? { nyukai: 0, taikai: 0 };
+      const get = row => ({ nyukai: 0, taikai: 0, kyukai: 0, fukki: 0, ...(row[label] || {}) });
       const H = 210, padL = 30, padR = 10, padT = 22, padB = 40;
       const chartW = CHART_W - padL - padR, chartH = H - padT - padB;
-      const { step, n, yMax } = niceScale(Math.max(...rows.map(r => Math.max(get(r).nyukai, get(r).taikai)), 1));
+      const { step, n, yMax } = niceScale(Math.max(...rows.map(r => { const g = get(r); return Math.max(g.nyukai, g.taikai, g.kyukai, g.fukki); }), 1));
       const groupW = chartW / rows.length;
-      const barW = Math.max(6, Math.min(40, groupW * 0.34));
-      const gap = barW * 0.3;
+      // 入会・退会・休会・復帰の4本を並べる
+      const barW = Math.max(4, Math.min(24, groupW * 0.19));
+      const gap = barW * 0.2;
       const fs = rows.length > 8 && CHART_W < 600 ? 9 : 12;
 
-      let svg = svgOpen(H, `${label === '全体' ? '全校' : label}の入会・退会の月別人数`);
+      let svg = svgOpen(H, `${label === '全体' ? '全校' : label}の入会・退会・休会の月別人数`);
       svg += gridLines(padL, padT, chartW, chartH, step, n, yMax);
       rows.forEach((row, i) => {
-        const { nyukai, taikai } = get(row);
+        const { nyukai, taikai, kyukai, fukki } = get(row);
         const cx = padL + groupW * i + groupW / 2;
-        [[nyukai, cx - gap / 2 - barW, '#22c55e', '#16a34a'], [taikai, cx + gap / 2, '#fb923c', '#ea580c']].forEach(([v, x, fill, txt]) => {
+        const x0 = cx - (barW * 4 + gap * 3) / 2;
+        [[nyukai, '#22c55e', '#16a34a'], [taikai, '#fb923c', '#ea580c'], [kyukai, '#94a3b8', '#475569'], [fukki, '#38bdf8', '#0284c7']]
+          .map(([v, fill, txt], k) => [v, x0 + k * (barW + gap), fill, txt]).forEach(([v, x, fill, txt]) => {
           const h = v / yMax * chartH, y = padT + chartH - h;
           svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}" rx="2"/>`;
           if (v > 0) svg += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${txt}">${v}</text>`;
@@ -1179,9 +1201,9 @@
       svg += '</svg>';
       container.innerHTML = svg;
 
-      const tot = rows.reduce((a, r) => ({ n: a.n + get(r).nyukai, t: a.t + get(r).taikai }), { n: 0, t: 0 });
+      const tot = rows.reduce((a, r) => { const g = get(r); return { n: a.n + g.nyukai, t: a.t + g.taikai, k: a.k + g.kyukai, f: a.f + g.fukki }; }, { n: 0, t: 0, k: 0, f: 0 });
       const net = tot.n - tot.t;
-      summary.textContent = `期間合計：入会 ${tot.n}名、退会 ${tot.t}名（純増 ${net >= 0 ? '+' : ''}${net}名）`;
+      summary.textContent = `期間合計：入会 ${tot.n}名、退会 ${tot.t}名（純増 ${net >= 0 ? '+' : ''}${net}名）、休会 ${tot.k}名、復帰 ${tot.f}名`;
     }
 
     // ── ⑤ 反響媒体別の体験数と入会確定数 ───────────────────────────

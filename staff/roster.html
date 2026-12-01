@@ -47,6 +47,9 @@
     .student-grade { color: #1d4ed8; font-size: 0.7rem; font-weight: 600; margin-top: 1px; }
     .student-since { color: #9ca3af; font-size: 0.65rem; margin-top: 1px; }
     .student-withdraw { color: #dc2626; font-size: 0.65rem; font-weight: 700; margin-top: 1px; }
+    .student-card.onleave { background: #f1f5f9; border-color: #cbd5e1; opacity: 0.75; }
+    .student-kyukai { color: #475569; font-size: 0.65rem; font-weight: 700; margin-top: 1px; }
+    .kyukai-badge { display: inline-block; background: #e2e8f0; color: #334155; font-size: 0.68rem; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-left: 4px; vertical-align: middle; }
     /* 体験名簿カレンダービュー */
     .cal-table { border-collapse: collapse; width: 100%; background: #fff; }
     .cal-table th, .cal-table td { border: 1px solid #e5e7eb; vertical-align: top; }
@@ -567,8 +570,7 @@
       } else if (currentTab === 'seito') {
         if (seitoView === 'grid') {
           renderGrid(records);
-          const countBase = records.filter(r => !String(r.生徒番号 || '').includes('-')).length;
-          document.getElementById('countLabel').textContent = `${countBase}件`;
+          document.getElementById('countLabel').textContent = seitoCountText(records);
           showState('grid');
           return;
         }
@@ -598,7 +600,7 @@
           <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition">
             <td class="px-4 py-3 whitespace-nowrap">${schoolBadge(r.教室名)}</td>
             <td class="px-4 py-3 whitespace-nowrap font-mono text-xs text-gray-500">${r.生徒番号 || '―'}</td>
-            <td class="px-4 py-3 whitespace-nowrap font-medium text-gray-800">${r.氏} ${r.名} ${henkoBadge(r)}</td>
+            <td class="px-4 py-3 whitespace-nowrap font-medium text-gray-800">${r.氏} ${r.名} ${henkoBadge(r)}${kyukaiBadge(r)}</td>
             <td class="px-4 py-3 whitespace-nowrap text-gray-500 text-xs">${r.フリガナ || ''}</td>
             <td class="px-4 py-3 whitespace-nowrap text-gray-700">${r.学年 || '―'}</td>
             <td class="px-4 py-3 whitespace-nowrap text-gray-700">${r.クラス || '―'}</td>
@@ -688,11 +690,24 @@
       }
 
       // 在籍生徒タブは生徒番号に"-"を含むサブ番号レコードを件数から除外
-      const countBase = currentTab === 'seito'
-        ? records.filter(r => !String(r.生徒番号 || '').includes('-')).length
-        : records.length;
-      document.getElementById('countLabel').textContent = `${countBase}件`;
+      document.getElementById('countLabel').textContent = currentTab === 'seito' ? seitoCountText(records) : `${records.length}件`;
       showState('table');
+    }
+
+    // ── 休会の表示（休会中＝worker が今日時点で判定。休会開始日が先なら「休会予定」）────────
+    const mdText = d => d ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}` : '';
+    function kyukaiText(r) {
+      if (r.休会中) return r.復帰日 ? `休会中（${mdText(r.復帰日)}復帰）` : '休会中';
+      if (r.休会開始日 && r.休会開始日 > todayISO()) return `休会予定 ${mdText(r.休会開始日)}〜`;
+      return '';
+    }
+    const kyukaiBadge = r => { const t = kyukaiText(r); return t ? `<span class="kyukai-badge">${t}</span>` : ''; };
+
+    // 在籍生徒タブの件数（サブ番号レコードを除く）。休会中がいれば内数で添える
+    function seitoCountText(records) {
+      const main = records.filter(r => !String(r.生徒番号 || '').includes('-'));
+      const kyu = main.filter(r => r.休会中).length;
+      return kyu ? `${main.length}件（うち休会中${kyu}）` : `${main.length}件`;
     }
 
     // ── グリッドヘッダー描画 ──────────────────────────────────────
@@ -761,13 +776,15 @@
             const cards = students.map(s => {
               const isFuture = s.初回授業日 && new Date(s.初回授業日) > today;
               const isWithdrawing = !!s.退会日;
+              const kyukai = kyukaiText(s);
               return `
-              <div class="student-card${isFuture ? ' future' : ''}${isWithdrawing ? ' withdrawing' : ''}">
+              <div class="student-card${isFuture ? ' future' : ''}${isWithdrawing ? ' withdrawing' : ''}${s.休会中 ? ' onleave' : ''}">
                 <div class="student-name">${s.氏} ${s.名}</div>
                 <div class="student-kana">${s.フリガナ || ''}</div>
                 <div class="student-grade">${s.学年 || ''}</div>
                 ${s.初回授業日 ? `<div class="student-since">${s.初回授業日.replace(/-/g, '/')}</div>` : ''}
                 ${isWithdrawing ? `<div class="student-withdraw">退会予定 ${s.退会日.replace(/-/g, '/')}</div>` : ''}
+                ${kyukai ? `<div class="student-kyukai">${kyukai}</div>` : ''}
                 ${hasHenko(s) ? `<div style="margin-top:4px">${henkoBadge(s)}</div>` : ''}
               </div>`;
             }).join('');
