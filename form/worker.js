@@ -2415,6 +2415,8 @@ function toOwnerStudent(rec) {
     familyName: rec["氏"]?.value ?? "",
     givenName: rec["名"]?.value ?? "",
     kana: rec["フリガナ"]?.value ?? "",
+    birthDate: rec["生年月日"]?.value ?? "",
+    course: rec["コース名"]?.value ?? "",
     joinDate: rec["初回授業日"]?.value ?? "",
     leaveDate: rec["退会日"]?.value ?? "",
   };
@@ -2433,6 +2435,8 @@ function parseOwnerStudentInput(body) {
     氏: text(body.familyName),
     名: text(body.givenName),
     フリガナ: text(body.kana),
+    生年月日: text(body.birthDate),
+    コース名: text(body.course),
     初回授業日: text(body.joinDate),
     退会日: text(body.leaveDate),
   };
@@ -2442,12 +2446,29 @@ function parseOwnerStudentInput(body) {
     // 名簿はスプレッドシートにも転記されるため、数式として解釈される先頭文字は受け付けない
     if (/^[=+\-@＝＋＠]/.test(values[key])) return { error: `${key}の先頭に記号は使えません` };
   }
+  if (!isValidDate(values["生年月日"])) return { error: "生年月日を入力してください" };
+  const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  if (values["生年月日"] < "1900-01-01" || values["生年月日"] > today) return { error: "生年月日を確認してください" };
   if (!isValidDate(values["初回授業日"])) return { error: "入会日を入力してください" };
   if (values["退会日"]) {
     if (!isValidDate(values["退会日"])) return { error: "退会日の形式が不正です" };
     if (values["退会日"] < values["初回授業日"]) return { error: "退会日は入会日以降にしてください" };
   }
   return { values };
+}
+
+/** 加盟店が選べるコース名（月謝マスタの kintone非利用FC 分） */
+async function fetchOwnerCourses(env) {
+  const data = await kintoneGet(APP.GAKUHI, `所属組織 in ("${OWNER_ORG}") order by コース名 asc limit 100`, env.TOKEN_GAKUHI);
+  return (data.records ?? []).map((rec) => rec["コース名"]?.value ?? "").filter(Boolean);
+}
+
+/** コースはマスタにある名前だけを受け付ける。登録済みの値はそのまま残せる */
+async function checkOwnerCourse(course, current, env) {
+  if (course && course === current) return null;
+  const courses = await fetchOwnerCourses(env);
+  if (!course) return courses.length ? "コースを選択してください" : null;
+  return courses.includes(course) ? null : "コースを選び直してください";
 }
 
 async function handleOwnerStudents(classroom, env) {
@@ -2458,7 +2479,7 @@ async function handleOwnerStudents(classroom, env) {
     students.push(...records.map(toOwnerStudent));
     if (records.length < 500) break;
   }
-  return { success: true, classroom, students };
+  return { success: true, classroom, courses: await fetchOwnerCourses(env), students };
 }
 
 /** 次の生徒番号。番号は登録順に増え、レコードは削除しないので新しい順の500件で最大値が分かる */
@@ -2475,6 +2496,8 @@ async function nextOwnerStudentNumber(env) {
 async function handleOwnerAdd(classroom, body, env) {
   const { values, error } = parseOwnerStudentInput({ ...body, leaveDate: "" });
   if (error) return { success: false, error, status: 400 };
+  const courseError = await checkOwnerCourse(values["コース名"], "", env);
+  if (courseError) return { success: false, error: courseError, status: 400 };
 
   if (body.allowSameName !== true) {
     const same = await kintoneGet(APP.SEITO_NEW, `${ownerScope(classroom)} and 氏 = "${escapeQueryValue(values["氏"])}" and 名 = "${escapeQueryValue(values["名"])}" and 退会日 = "" limit 1`, env.TOKEN_SEITO_NEW);
@@ -2492,6 +2515,8 @@ async function handleOwnerAdd(classroom, body, env) {
       氏: values["氏"],
       名: values["名"],
       フリガナ: values["フリガナ"],
+      生年月日: values["生年月日"],
+      コース名: values["コース名"],
       初回授業日: values["初回授業日"],
     });
     record["所属組織"] = { value: [{ code: OWNER_ORG }] };
@@ -2517,6 +2542,8 @@ async function handleOwnerUpdate(classroom, body, env) {
   const data = await kintoneGet(APP.SEITO_NEW, `${ownerScope(classroom)} and 生徒番号 = "${escapeQueryValue(studentNumber)}" limit 1`, env.TOKEN_SEITO_NEW);
   const rec = data.records?.[0];
   if (!studentNumber || !rec) return { success: false, error: "生徒が見つかりません", status: 404 };
+  const courseError = await checkOwnerCourse(values["コース名"], rec["コース名"]?.value ?? "", env);
+  if (courseError) return { success: false, error: courseError, status: 400 };
 
   await kintoneUpdate(APP.SEITO_NEW, rec["$id"].value, buildRecord(values), env.TOKEN_SEITO_NEW);
   return { success: true, studentNumber };
