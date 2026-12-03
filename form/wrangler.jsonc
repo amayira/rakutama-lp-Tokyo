@@ -18,7 +18,8 @@
   "ratelimits": [
     { "name": "STAFF_AUTH_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
     { "name": "STAFF_API_LIMITER", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
-    { "name": "FORM_LIMITER", "namespace_id": "1003", "simple": { "limit": 20, "period": 60 } }
+    { "name": "FORM_LIMITER", "namespace_id": "1003", "simple": { "limit": 20, "period": 60 } },
+    { "name": "OWNER_LIMITER", "namespace_id": "1004", "simple": { "limit": 30, "period": 60 } }
   ],
   // 講師専用ファイル置き場。講師マニュアル（キー manual.pdf）を /api/staff/manual で認証付き配信する。
   // 差し替え: npx wrangler kv key put manual.pdf --namespace-id <id> --path <PDF> --remote（1件25MiBまで）

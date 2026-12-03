@@ -483,6 +483,12 @@ async function sendAdminEmail({ subject, intro, fields, org, env }) {
 // 宛先は必ずサーバー側で教室マスタから引く（フォームの送信値は使わない）。
 // 通知先メールは公開APIの応答に含めないこと。
 const OWNER_MAIL_FIELD = "通知先メール";
+const OWNER_NOTICE = {
+  taiken: { label: "体験授業", subjectLabel: "体験申込", lead: "お申し込みから1営業日以内に、体験日時の確定をご連絡ください。", app: "App17" },
+  nyukai: { label: "ご入会", subjectLabel: "入会申込", lead: "内容をご確認のうえ、お申し込みされた方へご連絡ください。", app: "App19" },
+};
+// オーナー宛の本文に載せない項目（仮の生徒番号と口座情報）
+const OWNER_MAIL_OMIT = new Set(["生徒番号", "口座名義人"]);
 
 /** 通知先メール欄の値（カンマ・空白・改行区切り）を、有効なアドレスの配列にする（最大5件） */
 function parseOwnerEmails(val) {
@@ -497,7 +503,8 @@ function parseOwnerEmails(val) {
  * オーナーに届けられなかった時は控え宛先へ【要対応】を送る（メールが唯一の通知になる加盟店があるため）。
  * 申込処理を巻き込まないよう、この関数は throw しない。
  */
-async function notifyClassroomOwner({ fields, orgCode, env }) {
+async function notifyClassroomOwner({ kind, fields, orgCode, env }) {
+  const { label, subjectLabel, lead, app } = OWNER_NOTICE[kind];
   const classroom = fields["教室名"];
   try {
     const data = await kintoneGet(APP.KYOSHITSU, `教室名 = "${escapeQueryValue(classroom)}" limit 1`, env.TOKEN_KYOSHITSU);
@@ -511,13 +518,13 @@ async function notifyClassroomOwner({ fields, orgCode, env }) {
 
     const now = new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" });
     const rows = Object.entries(fields)
-      .filter(([, v]) => v != null && String(v).trim() !== "")
+      .filter(([k, v]) => !OWNER_MAIL_OMIT.has(k) && v != null && String(v).trim() !== "")
       .map(([k, v]) => `■ ${k}：${v}`)
       .join("\n");
     const applicant = String(fields["メールアドレス"] ?? "").trim();
     const canReply = EMAIL_PATTERN.test(applicant);
-    const text = `${classroom}に体験授業のお申し込みがありました。
-お申し込みから1営業日以内に、体験日時の確定をご連絡ください。
+    const text = `${classroom}に${label}のお申し込みがありました。
+${lead}
 ${canReply ? "このメールに返信すると、お申し込みされた方に届きます。\n" : ""}
 受付日時：${now}
 
@@ -535,7 +542,7 @@ ${rows}
         from: FC_NO_REPLY_PROFILE.from,
         to,
         ...(canReply ? { reply_to: applicant } : {}),
-        subject: `【体験申込】${fields["氏"]} ${fields["名"]}さん（${classroom}）`,
+        subject: `【${subjectLabel}】${fields["氏"]} ${fields["名"]}さん（${classroom}）`,
         text,
       }),
     });
@@ -543,8 +550,8 @@ ${rows}
   } catch (e) {
     console.error("教室オーナー通知エラー:", e);
     await sendAdminEmail({
-      subject: `【要対応】教室への体験申込通知に失敗：${fields["氏"]} ${fields["名"]}（${classroom}）`,
-      intro: `教室オーナーへの通知メールを送れませんでした。オーナーへ直接お知らせください。\nkintone（App17）への登録は完了しています。\n\nエラー内容：${e.message}`,
+      subject: `【要対応】教室への${subjectLabel}通知に失敗：${fields["氏"]} ${fields["名"]}（${classroom}）`,
+      intro: `教室オーナーへの通知メールを送れませんでした。オーナーへ直接お知らせください。\nkintone（${app}）への登録は完了しています。\n\nエラー内容：${e.message}`,
       fields,
       org: orgCode,
       env,
@@ -766,7 +773,7 @@ async function handleTaiken(body, env, origin) {
   });
 
   // 教室マスタに通知先メールがある教室は、オーナーにも申込内容を送る
-  await notifyClassroomOwner({ fields, orgCode, env });
+  await notifyClassroomOwner({ kind: "taiken", fields, orgCode, env });
 
   // kintone登録成功後に確認メール送信（失敗しても申込自体はエラーにしない）
   // 組織ごとに送り分ける（東京直営・本部＝申込者へ／FC加盟店＝本部へバックアップ）。
@@ -1354,6 +1361,9 @@ async function handleNyukai(body, env, origin) {
     env,
   });
 
+  // 教室マスタに「通知先メール」がある教室は、組織に関係なくオーナーにも知らせる
+  await notifyClassroomOwner({ kind: "nyukai", fields, orgCode, env });
+
   // 入会受付メール（組織ごとの差出人・問い合わせ先で送る）
   try {
     if (g["メールアドレス"]) {
@@ -1453,6 +1463,8 @@ async function handleAllClassrooms(env) {
       pref: rec["都道府県"]?.value ?? "",
       openDate: rec["開校日"]?.value ?? "",
       freeSchedule: !activeNames.has(rec["教室名"]?.value ?? ""),
+      // 通知先の有無だけを返す（アドレスは返さない）。本部の入会フォームの表示判定に使う
+      ownerNotify: parseOwnerEmails(rec[OWNER_MAIL_FIELD]?.value).length > 0,
     }))
     .filter((c) => c.name);
 
@@ -2368,6 +2380,174 @@ async function handleFcLead(body, env) {
   return { success: true, id: result.id };
 }
 
+// ─── 加盟店の生徒管理（kintone非利用FC向け） ─────────────────────────────────
+// 教室マスタ(App5)の「登録コード」で教室を特定し、その教室の生徒(App19)だけを扱う。
+// 組織・教室名はサーバー側で決め、リクエストの値は使わない。削除はしない。
+// ⚠️ 登録コードは公開APIの応答に含めない。
+
+const OWNER_CODE_FIELD = "登録コード";
+const OWNER_ORG = "kintone非利用FC";
+const OWNER_CODE_PATTERN = /^[A-Za-z0-9_-]{12,64}$/;
+// 加盟店が登録する生徒番号は FC00001 形式（本部・直営の番号と重ならない専用の頭文字）
+const OWNER_STUDENT_PREFIX = "FC";
+const OWNER_AUTH_ERROR = { success: false, error: "登録コードが正しくありません", status: 401 };
+
+/** 登録コードから教室を1件に特定する。該当なし・重複・対象外の組織・閉校は null */
+async function authenticateOwner(code, env) {
+  if (!OWNER_CODE_PATTERN.test(code)) return null;
+  const data = await kintoneGet(APP.KYOSHITSU, `${OWNER_CODE_FIELD} = "${escapeQueryValue(code)}" limit 2`, env.TOKEN_KYOSHITSU);
+  if (data.records?.length !== 1) return null;
+  const rec = data.records[0];
+  if (rec[OWNER_CODE_FIELD]?.value !== code) return null;
+  if (!(rec["組織選択"]?.value ?? []).some((o) => o.code === OWNER_ORG)) return null;
+  if (String(rec["開校状況"]?.value ?? "").includes("閉")) return null;
+  const classroom = rec["教室名"]?.value ?? "";
+  return classroom ? { classroom } : null;
+}
+
+function ownerScope(classroom) {
+  return `所属組織 in ("${OWNER_ORG}") and 教室名 = "${escapeQueryValue(classroom)}"`;
+}
+
+function toOwnerStudent(rec) {
+  return {
+    studentNumber: rec["生徒番号"]?.value ?? "",
+    familyName: rec["氏"]?.value ?? "",
+    givenName: rec["名"]?.value ?? "",
+    kana: rec["フリガナ"]?.value ?? "",
+    joinDate: rec["初回授業日"]?.value ?? "",
+    leaveDate: rec["退会日"]?.value ?? "",
+  };
+}
+
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+/** 入力値を整えて検査する。戻り値は { error } または { values } */
+function parseOwnerStudentInput(body) {
+  const text = (v) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim();
+  const values = {
+    氏: text(body.familyName),
+    名: text(body.givenName),
+    フリガナ: text(body.kana),
+    初回授業日: text(body.joinDate),
+    退会日: text(body.leaveDate),
+  };
+  if (!values["氏"] || !values["名"]) return { error: "氏と名を入力してください" };
+  for (const key of ["氏", "名", "フリガナ"]) {
+    if (values[key].length > 40) return { error: `${key}が長すぎます` };
+    // 名簿はスプレッドシートにも転記されるため、数式として解釈される先頭文字は受け付けない
+    if (/^[=+\-@＝＋＠]/.test(values[key])) return { error: `${key}の先頭に記号は使えません` };
+  }
+  if (!isValidDate(values["初回授業日"])) return { error: "入会日を入力してください" };
+  if (values["退会日"]) {
+    if (!isValidDate(values["退会日"])) return { error: "退会日の形式が不正です" };
+    if (values["退会日"] < values["初回授業日"]) return { error: "退会日は入会日以降にしてください" };
+  }
+  return { values };
+}
+
+async function handleOwnerStudents(classroom, env) {
+  const students = [];
+  for (let offset = 0; offset <= 10000; offset += 500) {
+    const data = await kintoneGet(APP.SEITO_NEW, `${ownerScope(classroom)} order by 生徒番号 asc limit 500 offset ${offset}`, env.TOKEN_SEITO_NEW);
+    const records = data.records ?? [];
+    students.push(...records.map(toOwnerStudent));
+    if (records.length < 500) break;
+  }
+  return { success: true, classroom, students };
+}
+
+/** 次の生徒番号。番号は登録順に増え、レコードは削除しないので新しい順の500件で最大値が分かる */
+async function nextOwnerStudentNumber(env) {
+  const data = await kintoneGet(APP.SEITO_NEW, `所属組織 in ("${OWNER_ORG}") order by $id desc limit 500`, env.TOKEN_SEITO_NEW);
+  const pattern = new RegExp(`^${OWNER_STUDENT_PREFIX}(\\d{5})$`);
+  const max = (data.records ?? []).reduce((m, rec) => {
+    const hit = String(rec["生徒番号"]?.value ?? "").match(pattern);
+    return hit ? Math.max(m, Number(hit[1])) : m;
+  }, 0);
+  return max + 1;
+}
+
+async function handleOwnerAdd(classroom, body, env) {
+  const { values, error } = parseOwnerStudentInput({ ...body, leaveDate: "" });
+  if (error) return { success: false, error, status: 400 };
+
+  if (body.allowSameName !== true) {
+    const same = await kintoneGet(APP.SEITO_NEW, `${ownerScope(classroom)} and 氏 = "${escapeQueryValue(values["氏"])}" and 名 = "${escapeQueryValue(values["名"])}" and 退会日 = "" limit 1`, env.TOKEN_SEITO_NEW);
+    if (same.records?.length) return { success: true, duplicate: true };
+  }
+
+  let number = await nextOwnerStudentNumber(env);
+  for (let attempt = 0; attempt < 5; attempt++, number++) {
+    const studentNumber = `${OWNER_STUDENT_PREFIX}${String(number).padStart(5, "0")}`;
+    const used = await kintoneGet(APP.SEITO_NEW, `生徒番号 = "${studentNumber}" limit 1`, env.TOKEN_SEITO_NEW);
+    if (used.records?.length) continue;
+    const record = buildRecord({
+      生徒番号: studentNumber,
+      教室名: classroom,
+      氏: values["氏"],
+      名: values["名"],
+      フリガナ: values["フリガナ"],
+      初回授業日: values["初回授業日"],
+    });
+    record["所属組織"] = { value: [{ code: OWNER_ORG }] };
+    try {
+      await kintonePost(APP.SEITO_NEW, record, env.TOKEN_SEITO_NEW);
+    } catch (err) {
+      // 同時登録で番号が先に使われた場合（生徒番号は重複禁止）は次の番号で再試行する
+      const taken = await kintoneGet(APP.SEITO_NEW, `生徒番号 = "${studentNumber}" limit 1`, env.TOKEN_SEITO_NEW);
+      if (taken.records?.length) continue;
+      throw err;
+    }
+    return { success: true, studentNumber };
+  }
+  throw new Error("生徒番号の採番に失敗しました");
+}
+
+async function handleOwnerUpdate(classroom, body, env) {
+  const studentNumber = String(body.studentNumber ?? "").trim();
+  const { values, error } = parseOwnerStudentInput(body);
+  if (error) return { success: false, error, status: 400 };
+
+  // 自分の教室の生徒かをサーバー側で確かめてから、そのレコードIDだけを更新する
+  const data = await kintoneGet(APP.SEITO_NEW, `${ownerScope(classroom)} and 生徒番号 = "${escapeQueryValue(studentNumber)}" limit 1`, env.TOKEN_SEITO_NEW);
+  const rec = data.records?.[0];
+  if (!studentNumber || !rec) return { success: false, error: "生徒が見つかりません", status: 404 };
+
+  await kintoneUpdate(APP.SEITO_NEW, rec["$id"].value, buildRecord(values), env.TOKEN_SEITO_NEW);
+  return { success: true, studentNumber };
+}
+
+/** /api/owner/* の入口。kintoneのエラー内容は外部に返さない */
+async function handleOwnerRequest(request, path, env, origin) {
+  try {
+    const owner = await authenticateOwner(getBearerKey(request), env);
+    let result;
+    if (!owner) {
+      result = OWNER_AUTH_ERROR;
+    } else if (request.method === "GET" && path === "/api/owner/students") {
+      result = await handleOwnerStudents(owner.classroom, env);
+    } else if (request.method === "POST" && (path === "/api/owner/add" || path === "/api/owner/update")) {
+      const body = await request.json().catch(() => null);
+      if (!body || typeof body !== "object") return errorResponse("リクエストのJSONが不正です", 400, origin);
+      result = path === "/api/owner/add"
+        ? await handleOwnerAdd(owner.classroom, body, env)
+        : await handleOwnerUpdate(owner.classroom, body, env);
+    } else {
+      return errorResponse("Not Found", 404, origin);
+    }
+    if (result.success === false) return errorResponse(result.error, result.status ?? 400, origin);
+    return jsonResponse(result, 200, origin);
+  } catch (err) {
+    console.error("加盟店生徒管理エラー:", err);
+    return errorResponse("処理に失敗しました。時間をおいて再度お試しください。", 500, origin);
+  }
+}
+
 // ─── Rate limiting ───────────────────────────────────────────────────────────
 // Cloudflare の Rate Limiting バインディング（wrangler.jsonc の ratelimits）で IP ごとに回数を絞る。
 //   STAFF_AUTH_LIMITER … 講師ログイン（パスワード総当たり対策）
@@ -2409,6 +2589,8 @@ export default {
     if (request.method !== "OPTIONS") {
       if (path === "/api/staff/auth") {
         if (await isRateLimited(env.STAFF_AUTH_LIMITER, request, "staff-auth")) return tooManyRequests(origin);
+      } else if (path.startsWith("/api/owner/")) {
+        if (await isRateLimited(env.OWNER_LIMITER, request, "owner")) return tooManyRequests(origin);
       } else if (path.startsWith("/api/staff/")) {
         if (await isRateLimited(env.STAFF_API_LIMITER, request, "staff-api")) return tooManyRequests(origin);
       } else if (request.method === "POST" || FORM_LOOKUP_PATHS.includes(path)) {
@@ -2422,6 +2604,10 @@ export default {
         status: 204,
         headers: corsHeaders(origin),
       });
+    }
+
+    if (path.startsWith("/api/owner/")) {
+      return handleOwnerRequest(request, path, env, origin);
     }
 
     // ── GET routes (query-param based) ──────────────────────────────────────
