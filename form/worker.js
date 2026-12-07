@@ -2387,7 +2387,7 @@ async function handleFcLead(body, env) {
 
 const OWNER_CODE_FIELD = "登録コード";
 const OWNER_ORG = "kintone非利用FC";
-const OWNER_CODE_PATTERN = /^[A-Za-z0-9_-]{12,64}$/;
+const OWNER_CODE_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
 // 加盟店が登録する生徒番号は FC00001 形式（本部・直営の番号と重ならない専用の頭文字）
 const OWNER_STUDENT_PREFIX = "FC";
 const OWNER_AUTH_ERROR = { success: false, error: "登録コードが正しくありません", status: 401 };
