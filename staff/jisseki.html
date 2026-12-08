@@ -143,7 +143,7 @@
 
       <!-- 校の絞り込み -->
       <div>
-        <p class="text-xs text-gray-400 mb-2">校を選ぶと、下の10個のグラフがその校の数字に切り替わります</p>
+        <p class="text-xs text-gray-400 mb-2">校を選ぶと、下の9個のグラフがその校の数字に切り替わります</p>
         <div id="schoolChips" class="jk-chips"></div>
       </div>
 
@@ -163,23 +163,14 @@
         <div id="chart-container" class="jk-chart"></div>
       </div>
 
-      <!-- ②-2 体験申込数の日次推移（移動平均） -->
-      <div class="bg-white rounded-2xl shadow-sm p-4">
-        <p class="text-sm font-bold text-gray-700">体験申込数の推移（移動平均）<span class="jk-sfx"></span></p>
-        <p class="text-xs text-gray-400 mb-3">その日までの直近の申込件数。短期＝直近7日の平均、長期＝直近28日の平均。どちらも28日あたりの件数に換算</p>
-        <div id="apply-legend" class="jk-legend mb-2"></div>
-        <div id="apply-chart" class="jk-chart"></div>
-        <p id="apply-summary" class="text-sm text-gray-700 mt-3"></p>
-        <p class="jk-note">申込日は体験参加日ではなく、申込フォームから入力された日です。2回目の体験は除きます。7日・28日分の日数が揃った日から表示します（短期は28日換算のため、実際の7日の件数の4倍です）。申込が少ない校は1件で線が大きく動きます。</p>
-      </div>
-
-      <!-- ②-3 体験申込数の週次推移 -->
+      <!-- ②-2 体験申込数の週次推移（28日移動平均の線つき） -->
       <div class="bg-white rounded-2xl shadow-sm p-4">
         <p class="text-sm font-bold text-gray-700">体験申込数 週次<span class="jk-sfx"></span></p>
-        <p class="text-xs text-gray-400 mb-3">月曜〜日曜の1週間ごとの申込件数（申込日ベース）。全校表示では教室別に色分け</p>
+        <p class="text-xs text-gray-400 mb-3">棒は月曜〜日曜の1週間ごとの申込件数（申込日ベース、全校表示では教室別に色分け）。線は直近28日の移動平均（1週あたりに換算）</p>
         <div id="week-legend" class="jk-legend mb-2"></div>
         <div id="week-chart" class="jk-chart"></div>
-        <p class="jk-note">横軸は週の開始日（月曜）。薄い棒は今週で、まだ途中のため増える可能性があります。2回目の体験は除きます。</p>
+        <p id="week-summary" class="text-sm text-gray-700 mt-3"></p>
+        <p class="jk-note">横軸は週の開始日（月曜）。薄い棒は今週で、まだ途中のため増える可能性があります。線の各点はその週の終わり（今週は最新の日）までの28日間の件数÷4です。2回目の体験は除きます。申込日は体験参加日ではなく、申込フォームから入力された日です。</p>
       </div>
 
       <!-- ②-4 入会・退会の月別人数 -->
@@ -554,7 +545,6 @@
       const sfx = currentLabel === '全体' ? '' : `（${currentLabel}）`;
       document.querySelectorAll('.jk-sfx').forEach(el => { el.textContent = sfx; });
       renderChart(statsData.monthly, currentLabel);
-      renderApplyChart(currentLabel);
       renderWeeklyApplyChart(currentLabel);
       renderRateChart(statsData.monthly, currentLabel);
       renderGradeChart(currentLabel);
@@ -757,9 +747,8 @@
       container.innerHTML = svg;
     }
 
-    // ── ②-2 体験申込数の日次推移（短期・長期の移動平均） ───────────
-    const MA_SHORT = 7, MA_LONG = 28;
-    const MA_SHORT_COLOR = '#f59e0b', MA_LONG_COLOR = '#2563eb';
+    // ── ②-2 体験申込数の週次推移（棒＝週の件数、線＝28日移動平均） ──
+    const MA_DAYS = 28, MA_COLOR = '#1f2937';
     // 直近 win 日の平均。窓が揃う前の日は null（少ない日数の平均で線がブレるのを避ける）
     function movingAverage(counts, win) {
       return counts.map((_, i) => {
@@ -769,10 +758,10 @@
         return sum / win;
       });
     }
-    function renderApplyChart(label) {
-      const container = document.getElementById('apply-chart');
-      const legend = document.getElementById('apply-legend');
-      const summary = document.getElementById('apply-summary');
+    function renderWeeklyApplyChart(label) {
+      const container = document.getElementById('week-chart');
+      const legend = document.getElementById('week-legend');
+      const summary = document.getElementById('week-summary');
       const ap = statsData.taiken_apply;
       const counts = ap && ap[label];
       if (!ap || !ap.dates || ap.dates.length === 0 || !counts) {
@@ -780,88 +769,11 @@
         container.innerHTML = '<p class="jk-empty">データがありません</p>';
         return;
       }
-      // 移動平均は全期間で計算してから、直近12か月分だけ表示する（表示の最初の日から線が途切れないように）
-      const cut = chartCutoff();
-      const from = Math.max(0, ap.dates.findIndex(d => d >= cut));
-      const dates = ap.dates.slice(from);
-      // 短期・長期とも「28日あたりの件数」に換算（1日あたり平均×28）
-      const short = movingAverage(counts, MA_SHORT).map(v => v === null ? null : v * 28).slice(from);
-      const long = movingAverage(counts, MA_LONG).map(v => v === null ? null : v * MA_LONG).slice(from);
-      legend.innerHTML =
-        `<span><span class="jk-dot" style="background:${MA_SHORT_COLOR}"></span>短期（直近7日の平均を28日換算）</span>` +
-        `<span><span class="jk-dot" style="background:${MA_LONG_COLOR}"></span>長期（直近28日の平均）</span>`;
-
-      const H = 220, padL = 30, padR = 36, padT = 18, padB = 36;   // 右の余白は最新値ラベル用
-      const chartW = CHART_W - padL - padR, chartH = H - padT - padB;
-      const n = dates.length;
-      const maxVal = Math.max(...short.filter(v => v !== null), ...long.filter(v => v !== null), 1);
-      const { step, n: ticks, yMax } = niceScale(Math.max(1, Math.ceil(maxVal * 1.1 * 2) / 2));
-      const slot = chartW / n;
-      const xAt = i => padL + slot * i + slot / 2;
-      const yAt = v => padT + chartH * (1 - v / yMax);
-
-      let svg = svgOpen(H, `${label === '全体' ? '全校' : label}の体験申込数（28日あたり換算）の推移`);
-      // 目盛りは小数になりうるので専用に描く
-      for (let i = 0; i <= ticks; i++) {
-        const val = step * i, y = yAt(val);
-        svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + chartW}" y2="${y.toFixed(1)}" stroke="#f0f0f0" stroke-width="1"/>`;
-        svg += `<text x="${padL - 5}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#9ca3af">${val}</text>`;
-      }
-      // 月ラベル（各月1日の位置。1月と最初の月は年も出す）
-      dates.forEach((d, i) => {
-        if (!d.endsWith('-01') && i !== 0) return;
-        const m = d.slice(0, 7);
-        svg += `<line x1="${xAt(i).toFixed(1)}" y1="${padT + chartH}" x2="${xAt(i).toFixed(1)}" y2="${padT + chartH + 4}" stroke="#d1d5db"/>`;
-        svg += `<text x="${xAt(i).toFixed(1)}" y="${H - 20}" text-anchor="middle" font-size="12" fill="#6b7280">${Number(m.slice(5))}月</text>`;
-        if (i === 0 || d.endsWith('-01') && m.endsWith('-01')) {
-          svg += `<text x="${xAt(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#9ca3af">${m.slice(0, 4)}</text>`;
-        }
-      });
-      // 移動平均の線（長期を先に、短期を上に重ねる）
-      [[long, MA_LONG_COLOR, 2.6], [short, MA_SHORT_COLOR, 2]].forEach(([series, color, w]) => {
-        let path = '';
-        series.forEach((v, i) => {
-          if (v === null) return;
-          path += `${path ? 'L' : 'M'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)} `;
-        });
-        if (path) svg += `<path d="${path}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
-      });
-      const last = n - 1, s = short[last], l = long[last];
-      const f = v => v === null ? '―' : (Math.round(v * 10) / 10).toString();
-      // 最新値（右端）だけ数値ラベルを出す。2本が近い時は上下にずらして重ならないようにする
-      const tags = [[s, MA_SHORT_COLOR], [l, MA_LONG_COLOR]]
-        .filter(([v]) => v !== null)
-        .map(([v, color]) => ({ v, color, y: yAt(v) }))
-        .sort((a, b) => a.y - b.y);
-      if (tags.length === 2 && tags[1].y - tags[0].y < 14) {
-        const mid = (tags[0].y + tags[1].y) / 2;
-        tags[0].y = mid - 7; tags[1].y = mid + 7;
-      }
-      tags.forEach(t => {
-        svg += `<circle cx="${xAt(last).toFixed(1)}" cy="${yAt(t.v).toFixed(1)}" r="3" fill="${t.color}"/>`;
-        svg += `<text x="${(xAt(last) + 6).toFixed(1)}" y="${(t.y + 4).toFixed(1)}" font-size="12" font-weight="700" fill="${t.color}" stroke="#fff" stroke-width="3" paint-order="stroke">${f(t.v)}</text>`;
-      });
-      svg += '</svg>';
-      container.innerHTML = svg;
-
-      summary.innerHTML = `直近（${esc(dates[last].replace(/-/g, '/'))}時点）：短期 <b style="color:${MA_SHORT_COLOR}">${f(s)}件／28日</b>、長期 <b style="color:${MA_LONG_COLOR}">${f(l)}件／28日</b>`;
-    }
-
-    // ── ②-3 体験申込数の週次推移（棒グラフ・月曜始まり） ──────────
-    function renderWeeklyApplyChart(label) {
-      const container = document.getElementById('week-chart');
-      const ap = statsData.taiken_apply;
-      const counts = ap && ap[label];
-      if (!ap || !ap.dates || ap.dates.length === 0 || !counts) {
-        container.innerHTML = '<p class="jk-empty">データがありません</p>';
-        return;
-      }
       // 全校表示は教室別の積み上げ、校を選んだ時はその校のみ
       const series = label === '全体' ? schools.filter(sc => ap[sc]) : [label];
-      const legend = document.getElementById('week-legend');
-      legend.innerHTML = label === '全体'
+      legend.innerHTML = (label === '全体'
         ? series.map(sc => `<span><span class="jk-dot" style="background:${schoolColor(sc)}"></span>${esc(sc)}</span>`).join('')
-        : '';
+        : '') + `<span><span class="jk-dot" style="background:${MA_COLOR}"></span>28日移動平均（線）</span>`;
       // 日付ごとの件数を、その週の月曜日をキーにして合算（教室別）
       const mondayOf = d => {
         const t = new Date(d + 'T00:00:00Z');
@@ -874,6 +786,7 @@
         if (!weeks.length || weeks[weeks.length - 1].start !== m) weeks.push({ start: m, n: 0, by: {} });
         const w = weeks[weeks.length - 1];
         series.forEach(sc => { const v = (ap[sc] && ap[sc][i]) || 0; w.by[sc] = (w.by[sc] || 0) + v; });
+        w.last = i;   // その週で最後の日の位置（移動平均の取得に使う）
         w.n += label === '全体' ? series.reduce((a, sc) => a + ((ap[sc] && ap[sc][i]) || 0), 0) : counts[i];
       });
       // 直近12か月に入る週だけ表示（週の終わりが表示開始日以降）
@@ -886,17 +799,24 @@
       const lastDate = new Date(ap.dates[ap.dates.length - 1] + 'T00:00:00Z');
       const partialLast = lastDate.getUTCDay() !== 0;
 
-      const H = 210, padL = 30, padR = 10, padT = 22, padB = 40;
+      // 移動平均は全期間の日次で計算（表示の最初の週から線が出るように）。棒と同じ縦軸にするため×7で1週あたりに換算
+      const daily = label === '全体' ? ap.dates.map((_, i) => series.reduce((a, sc) => a + ((ap[sc] && ap[sc][i]) || 0), 0)) : counts;
+      const ma = movingAverage(daily, MA_DAYS);
+      weeks.forEach(w => { w.ma = ma[w.last] === null ? null : ma[w.last] * 7; });
+
+      const H = 220, padL = 30, padR = 10, padT = 22, padB = 40;
       const chartW = CHART_W - padL - padR, chartH = H - padT - padB;
-      const { step, n, yMax } = niceScale(Math.max(...weeks.map(w => w.n), 1));
+      const { step, n, yMax } = niceScale(Math.ceil(Math.max(...weeks.map(w => Math.max(w.n, w.ma || 0)), 1)));
       const slot = chartW / weeks.length;
       const barW = Math.max(3, Math.min(30, slot * 0.7));
       const fs = weeks.length > 16 && CHART_W < 600 ? 8 : 11;
 
       let svg = svgOpen(H, `${label === '全体' ? '全校' : label}の体験申込数の週次推移`);
       svg += gridLines(padL, padT, chartW, chartH, step, n, yMax);
+      let labels = '', path = '';   // 件数の数字は線より手前に出すため後でまとめて足す
       weeks.forEach((w, i) => {
         const cx = padL + slot * i + slot / 2;
+        if (w.ma !== null) path += `${path ? 'L' : 'M'}${cx.toFixed(1)},${(padT + chartH * (1 - w.ma / yMax)).toFixed(1)} `;
         const partial = partialLast && i === lastIdx;
         let acc = 0;
         series.forEach(sc => {
@@ -908,7 +828,7 @@
         });
         if (w.n > 0) {
           const ty = padT + chartH * (1 - w.n / yMax);
-          svg += `<text x="${cx.toFixed(1)}" y="${(ty - 4).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#4b5563">${w.n}</text>`;
+          labels += `<text x="${cx.toFixed(1)}" y="${(ty - 4).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#4b5563" stroke="#fff" stroke-width="2.5" paint-order="stroke">${w.n}</text>`;
         }
         // 4週ごとに開始日ラベル（最終週が近いと重なるので最終週は出さない）
         if (i % 4 === 0 && lastIdx - i >= 2) {
@@ -917,8 +837,13 @@
           if (i === 0 || mm === '01' && dd <= '07') svg += `<text x="${cx.toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="9" fill="#9ca3af">${w.start.slice(0, 4)}</text>`;
         }
       });
-      svg += '</svg>';
+      if (path) svg += `<path d="${path}" fill="none" stroke="${MA_COLOR}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      svg += labels + '</svg>';
       container.innerHTML = svg;
+
+      const latest = weeks[lastIdx].ma;
+      summary.innerHTML = latest === null ? '' :
+        `直近（${esc(ap.dates[ap.dates.length - 1].replace(/-/g, '/'))}時点）の28日移動平均：<b>${Math.round(latest * 10) / 10}件／週</b>（28日で${Math.round(latest * 4)}件）`;
     }
 
     // ── ③ 入会率の推移（開業からの累積で計算） ─────────────────────
