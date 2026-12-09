@@ -487,6 +487,31 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // 教室セレクタ・希望日時プルダウン・休講日は /js/trial-schedule.js に共通化
     initTrialSchedule({ classroomSelectId: 'classroom', minDateMode: 'nextDay18' });
 
+    // ---- 流入元の記録 ----
+    // チラシQR（/c/◯◯ の短縮URL）や広告から来た時のUTMを、同じタブの間は保持する
+    // （ページを行き来して戻ってきても拾えるように sessionStorage に退避）
+    const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+    const UTM_STORE_KEY = 'rakutama_trial_utm';
+    (function saveUtm() {
+        const qs = new URLSearchParams(location.search);
+        const utm = {};
+        UTM_KEYS.forEach(k => { const v = qs.get(k); if (v) utm[k] = v.slice(0, 100); });
+        if (!utm.utm_source) return;
+        try { sessionStorage.setItem(UTM_STORE_KEY, JSON.stringify(utm)); } catch (e) {}
+    })();
+    function trialSourceTag() {
+        let utm = null;
+        try { utm = JSON.parse(sessionStorage.getItem(UTM_STORE_KEY) || 'null'); } catch (e) {}
+        if (!utm) {
+            const qs = new URLSearchParams(location.search);
+            if (!qs.get('utm_source')) return '';
+            utm = {};
+            UTM_KEYS.forEach(k => { const v = qs.get(k); if (v) utm[k] = v.slice(0, 100); });
+        }
+        const parts = UTM_KEYS.map(k => utm[k]).filter(Boolean);
+        return parts.length ? `【流入】${parts.join('／')}` : '';
+    }
+
     // そろばん経験「あり」のときだけ 級・段 を表示（入力必須）
     document.querySelectorAll('input[name="experience"]').forEach(radio => {
         radio.addEventListener('change', () => {
@@ -519,7 +544,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         const pref2t = document.getElementById('pref2-time').value.trim();
         const preferredDatetime = mergePreferredDatetimeForKintone();
         const referrer = document.getElementById('referrer').value.trim();
-        const notes = document.getElementById('notes').value.trim();
+        const userNotes = document.getElementById('notes').value.trim();
+        // 流入元（チラシQR・広告のUTM）を kintone 体験名簿の備考に残す。UTMが無い申込は従来どおり
+        const sourceTag = trialSourceTag();
+        const notes = sourceTag ? (userNotes ? `${sourceTag}\n${userNotes}` : sourceTag) : userNotes;
 
         const errors = [];
         if (!familyName) errors.push('姓をご入力ください');
