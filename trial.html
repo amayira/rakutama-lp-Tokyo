@@ -509,7 +509,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             UTM_KEYS.forEach(k => { const v = qs.get(k); if (v) utm[k] = v.slice(0, 100); });
         }
         const parts = UTM_KEYS.map(k => utm[k]).filter(Boolean);
-        return parts.length ? `【流入】${parts.join('／')}` : '';
+        return parts.join('／');
     }
 
     // そろばん経験「あり」のときだけ 級・段 を表示（入力必須）
@@ -544,10 +544,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         const pref2t = document.getElementById('pref2-time').value.trim();
         const preferredDatetime = mergePreferredDatetimeForKintone();
         const referrer = document.getElementById('referrer').value.trim();
-        const userNotes = document.getElementById('notes').value.trim();
-        // 流入元（チラシQR・広告のUTM）を kintone 体験名簿の備考に残す。UTMが無い申込は従来どおり
-        const sourceTag = trialSourceTag();
-        const notes = sourceTag ? (userNotes ? `${sourceTag}\n${userNotes}` : sourceTag) : userNotes;
+        const notes = document.getElementById('notes').value.trim();
+        // 流入元（チラシQR・広告のUTM）を kintone 体験名簿（App17）の「流入元」に残す。UTMが無い申込は空
+        const inflow = trialSourceTag();
 
         const errors = [];
         if (!familyName) errors.push('姓をご入力ください');
@@ -593,6 +592,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     希望日時: preferredDatetime,
                     備考: notes,
                     紹介者: referrer,
+                    流入元: inflow,
                 }),
             });
 

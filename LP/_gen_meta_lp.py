@@ -591,13 +591,12 @@ img{max-width:100%;height:auto;display:block}
       return;
     }
 
-    // 流入元を kintone 体験名簿の備考に残す（広告クリエイティブ別に追えるよう utm_content も付ける）
+    // 流入元を kintone 体験名簿（App17）の「流入元」に残す（広告クリエイティブ別に追えるよう utm_content も付ける）
     const qs = new URLSearchParams(location.search);
     const utmSource = qs.get('utm_source') || '';
     const utmContent = qs.get('utm_content') || '';
-    const sourceTag = `【流入】${LP_LABEL}${utmSource ? '／' + utmSource : ''}${utmContent ? '／' + utmContent : ''}`;
-    const userNotes = v('notes');
-    const notes = userNotes ? `${sourceTag}\n${userNotes}` : sourceTag;
+    const inflow = `${LP_LABEL}${utmSource ? '／' + utmSource : ''}${utmContent ? '／' + utmContent : ''}`;
+    const notes = v('notes');
 
     const submitBtn = document.getElementById('submit-btn');
     submitBtn.disabled = true;
@@ -622,6 +621,7 @@ img{max-width:100%;height:auto;display:block}
           希望日時: mergePreferredDatetimeForKintone(),
           備考: notes,
           紹介者: '',
+          流入元: inflow,
         }),
       });
       if (!response.ok) {

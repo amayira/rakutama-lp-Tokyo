@@ -742,6 +742,9 @@ async function handleTaiken(body, env, origin) {
     希望日時: body["希望日時"] ?? "",
     備考: biko,
   };
+  // 流入元（チラシQR・広告LPのUTMなど）。App17の「流入元」（1行テキスト）。送られてきた時だけ入れる
+  const inflow = String(body["流入元"] ?? "").trim().slice(0, 200);
+  if (inflow) fields["流入元"] = inflow;
   const record = buildRecord(fields);
 
   // 加盟店フォームは form.rakutama-soroban.com 配下のパス違いで Origin では区別できないため、
