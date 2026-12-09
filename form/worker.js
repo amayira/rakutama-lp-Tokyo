@@ -2496,6 +2496,11 @@ async function nextOwnerStudentNumber(env) {
   return max + 1;
 }
 
+/** 書き込み用トークン。教室名（→教室マスタ）とコース名（→月謝マスタ）はルックアップなので、参照先のトークンも連結する（入会フォームと同じ） */
+function ownerWriteToken(env) {
+  return [env.TOKEN_SEITO_NEW, env.TOKEN_KYOSHITSU, env.TOKEN_GAKUHI].filter(Boolean).join(",");
+}
+
 async function handleOwnerAdd(classroom, body, env) {
   const { values, error } = parseOwnerStudentInput({ ...body, leaveDate: "" });
   if (error) return { success: false, error, status: 400 };
@@ -2524,7 +2529,7 @@ async function handleOwnerAdd(classroom, body, env) {
     });
     record["所属組織"] = { value: [{ code: OWNER_ORG }] };
     try {
-      await kintonePost(APP.SEITO_NEW, record, env.TOKEN_SEITO_NEW);
+      await kintonePost(APP.SEITO_NEW, record, ownerWriteToken(env));
     } catch (err) {
       // 同時登録で番号が先に使われた場合（生徒番号は重複禁止）は次の番号で再試行する
       const taken = await kintoneGet(APP.SEITO_NEW, `生徒番号 = "${studentNumber}" limit 1`, env.TOKEN_SEITO_NEW);
@@ -2548,7 +2553,7 @@ async function handleOwnerUpdate(classroom, body, env) {
   const courseError = await checkOwnerCourse(values["コース名"], rec["コース名"]?.value ?? "", env);
   if (courseError) return { success: false, error: courseError, status: 400 };
 
-  await kintoneUpdate(APP.SEITO_NEW, rec["$id"].value, buildRecord(values), env.TOKEN_SEITO_NEW);
+  await kintoneUpdate(APP.SEITO_NEW, rec["$id"].value, buildRecord(values), ownerWriteToken(env));
   return { success: true, studentNumber };
 }
 

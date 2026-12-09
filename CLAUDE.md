@@ -173,6 +173,7 @@ TOKEN_GAKUHI
 | `handleFurikae` | `TOKEN_FURIKAE + TOKEN_SEITO_NEW + TOKEN_KYOSHITSU` | 同上 |
 | `handleTaiken` | `TOKEN_TAIKEN + TOKEN_KYOSHITSU` | 教室名（ルックアップ型）の参照先アクセス |
 | `handleNyukai` | `TOKEN_SEITO_NEW + TOKEN_KYOSHITSU + TOKEN_GAKUHI` | ルックアップ型フィールド複数 |
+| `handleOwnerAdd` / `handleOwnerUpdate` | `TOKEN_SEITO_NEW + TOKEN_KYOSHITSU + TOKEN_GAKUHI`（`ownerWriteToken`） | 教室名（→App5）とコース名（→App10）がルックアップ。2026-12-09に連結漏れで「〇〇の値が参照先にない」エラーが教室名→コース名の順に出て修正（読み取りは単独トークンでOK）。**フィールド定義でルックアップを確認してから書くこと** |
 
 > **ルール**: ルックアップ型フィールドを含むレコードを POST/PUT する場合、そのルックアップ参照先アプリのトークンも連結して渡す必要がある。
 > 参照先アプリが教室マスタ → `TOKEN_KYOSHITSU` を追加。
