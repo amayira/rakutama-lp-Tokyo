@@ -10,7 +10,7 @@ ROOT = Path(sys.argv[1])
 SCHOOLS = [
     dict(
         slug='fujimidai', name='富士見台校', area='富士見台', station_short='富士見台駅',
-        walk='5', line='西武池袋線「富士見台駅」徒歩5分',
+        walk='7', line='西武池袋線「富士見台駅」徒歩7分',
         zip='〒177-0034', address='東京都練馬区富士見台2-19-14 アーバン・スクエア201号室（らら・まんま内）',
         map_q='東京都練馬区富士見台2-19-14',
         map_url='https://maps.app.goo.gl/tKsMjiurWuXmFWx2A',
