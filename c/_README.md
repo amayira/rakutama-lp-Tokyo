@@ -1,7 +1,7 @@
 # チラシQR用の短縮URL（2027年春〜）
 
 - 転送先：/trial（school＝教室の事前選択、utm_source=flyer、utm_medium=posting_outsource｜posting_self、utm_campaign=2027spring、utm_content=校）
-- 申込時、kintone体験名簿の備考に「【流入】flyer／posting_outsource／2027spring／tobu」の形で残る
+- 申込時、kintone体験名簿（App17）の「流入元」に「flyer／posting_outsource／2027spring／tobu」の形で残る（広告LPは「広告LP（東武練馬）／…」）
 - 新しい校の事前選択は、kintone教室マスタに登録された後に効く（未登録のうちは教室は空欄のまま）
 
 | 校 | 配布 | URL |
