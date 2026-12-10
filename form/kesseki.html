@@ -183,7 +183,7 @@
     <p><a href="https://rakutama-tokyo.com/privacy.html" class="underline" target="_blank" rel="noopener">プライバシーポリシー</a>｜&copy; 2026 Alpha-Brain LLC.</p>
   </footer>
 
-  <script src="/js/form-common.js"></script>
+  <script src="/js/form-common.js?v=20261210b"></script>
   <script>
     // 振替受講教室の選択肢を教室マスタから動的取得（新規開校時の直書き漏れ対策 /js/form-common.js）
     loadClassroomOptionsWithDays('furikae-classroom');
@@ -226,6 +226,7 @@
         }
       }
       applyFurikaeMinDate('furikae-date', document.getElementById('furikae-classroom').value);
+      checkLessonDates();
     });
     updateDeadline('');
 
@@ -258,7 +259,33 @@
     document.getElementById('furikae-classroom').addEventListener('change', function () {
       loadTimeSlotsInto('furikae-time', this.value);
       applyFurikaeMinDate('furikae-date', this.value);
+      checkLessonDates();
     });
+
+    // 休講日・授業のない曜日のチェック（/js/form-common.js の BLOCKED_DATES と授業マスタ）
+    // 欠席日：生徒の受講曜日（コマの先頭1文字。週2コースは全レコード分）。振替日：選んだ振替教室の授業曜日
+    async function checkLessonDates() {
+      const errors = [];
+      const absenceDate = document.getElementById('absence-date').value;
+      const records = studentData?.student?.records || [];
+      let studentDays = [...new Set(records.flatMap(r => r.jugyoIds || []).map(j => j.charAt(0)).filter(c => DOW_CHARS.includes(c)))];
+      const homeClassroom = resolveActiveRecord(absenceDate)?.classroom || '';
+      if (!studentDays.length && homeClassroom) studentDays = await fetchClassroomDayChars(homeClassroom);
+      const absenceErr = lessonDateError(absenceDate, { classroom: homeClassroom, dayChars: studentDays, label: '欠席日', daysLabel: '受講曜日' });
+      showDateFieldError('absence-date', absenceErr);
+      if (absenceErr) errors.push(absenceErr);
+
+      const isMiteijou = document.getElementById('miteijou').checked;
+      const furikaeDate = isMiteijou ? '' : document.getElementById('furikae-date').value;
+      const furikaeClassroom = document.getElementById('furikae-classroom').value;
+      const furikaeDays = furikaeDate ? await fetchClassroomDayChars(furikaeClassroom) : [];
+      const furikaeErr = lessonDateError(furikaeDate, { classroom: furikaeClassroom, dayChars: furikaeDays, label: '振替受講日' });
+      showDateFieldError('furikae-date', furikaeErr);
+      if (furikaeErr) errors.push(furikaeErr);
+      return errors;
+    }
+    document.getElementById('furikae-date').addEventListener('change', checkLessonDates);
+    document.getElementById('miteijou').addEventListener('change', checkLessonDates);
 
     // 生徒番号検索（共通処理 /js/form-common.js + このフォーム固有のリセット・プリセット）
     setupStudentLookup({
@@ -278,6 +305,7 @@
         if (activeRec?.classroom) classroomSelect.value = activeRec.classroom;
         await loadTimeSlotsInto('furikae-time', classroomSelect.value);
         applyFurikaeMinDate('furikae-date', classroomSelect.value);
+        checkLessonDates();
 
         // 今月・来月の自己都合欠席回数を取得
         const studentNumber = document.getElementById('student-number').value.trim();
@@ -319,6 +347,7 @@
         const minDateError = furikaeMinDateError(furikaeClassroom, furikaeDate);
         if (minDateError) errors.push(minDateError);
       }
+      errors.push(...await checkLessonDates());
 
       if (errors.length > 0) {
         errorBox.textContent = errors.join(' / ');

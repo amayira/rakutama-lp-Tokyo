@@ -45,21 +45,99 @@ async function loadClassroomsInto(selectId) {
   } catch { /* フォールバック：HTML直書きの選択肢のまま */ }
 }
 
+// ── 休講日・臨時開講日（体験・欠席・振替フォーム共通。年度が変わったらここを更新）──
+// 年間スケジュール（Pictures/2026schedule.pdf）で「休」「祝休」となっている全教室共通の休校日
+// （教室ごとの開講曜日でない日は allowedDays 側で自然に除外される）
+const BLOCKED_DATES = new Set([
+  '2026-04-29', '2026-04-30', '2026-05-01', '2026-05-02', '2026-05-04', '2026-05-05', '2026-05-06',
+  '2026-06-27', '2026-07-03', '2026-07-20',
+  '2026-08-11', '2026-08-12', '2026-08-13', '2026-08-14', '2026-08-15',
+  '2026-09-21', '2026-09-22', '2026-09-23',
+  '2026-10-09', '2026-10-12', '2026-10-29',
+  '2026-11-03', '2026-11-23',
+  '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31',
+  '2027-01-01', '2027-01-02', '2027-01-11',
+  '2027-02-11', '2027-02-23',
+  '2027-03-10'
+]);
+
+// 通常開講曜日以外の臨時開講日（教室別）
+const EXTRA_DATES_BY_CLASSROOM = {
+  '早宮校': [
+    { date: new Date(2026, 5, 4),  label: '2026年6月4日(木)',  display: '6月4日（木）【臨時】',  times: ['16:00', '17:00'] },
+    { date: new Date(2026, 5, 11), label: '2026年6月11日(木)', display: '6月11日（木）【臨時】', times: ['16:00', '17:00'] },
+  ]
+};
+
+function ymdOf(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function isExtraOpenDate(classroom, ymd) {
+  return (EXTRA_DATES_BY_CLASSROOM[classroom] || []).some(x => ymdOf(x.date) === ymd);
+}
+
 // ── 校舎の運営曜日：授業マスタ（App6・開講中のクラス）から自動で求める ──
-// 例：「富士見台校(火)16時クラス」「富士見台校(木)17時クラス」→「火・木」。新規開校時にコード側の追記は不要。
+// 例：「富士見台校(火)16時クラス」「富士見台校(木)17時クラス」→ ['火','木']。新規開校時にコード側の追記は不要。
 const WEEKDAY_ORDER = '月火水木金土日';
+const DOW_CHARS = ['日', '月', '火', '水', '木', '金', '土'];
+const classroomDaysCache = {};
+function fetchClassroomDayChars(classroom) {
+  if (!classroom) return Promise.resolve([]);
+  if (!classroomDaysCache[classroom]) {
+    classroomDaysCache[classroom] = (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/jugyo?classroom=${encodeURIComponent(classroom)}`);
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error();
+        const days = new Set();
+        data.classes.forEach(cls => {
+          const m = String(cls.name).match(/[(（]([月火水木金土日])[)）]/) || String(cls.id).match(/-([月火水木金土日])\d/);
+          if (m) days.add(m[1]);
+        });
+        return [...days].sort((a, b) => WEEKDAY_ORDER.indexOf(a) - WEEKDAY_ORDER.indexOf(b));
+      } catch {
+        delete classroomDaysCache[classroom]; // 失敗はキャッシュしない
+        return [];
+      }
+    })();
+  }
+  return classroomDaysCache[classroom];
+}
 async function fetchClassroomDays(classroom) {
-  try {
-    const res = await fetch(`${API_BASE}/api/jugyo?classroom=${encodeURIComponent(classroom)}`);
-    const data = await res.json();
-    if (!res.ok || !data.success) return '';
-    const days = new Set();
-    data.classes.forEach(cls => {
-      const m = String(cls.name).match(/[(（]([月火水木金土日])[)）]/) || String(cls.id).match(/-([月火水木金土日])\d/);
-      if (m) days.add(m[1]);
-    });
-    return [...days].sort((a, b) => WEEKDAY_ORDER.indexOf(a) - WEEKDAY_ORDER.indexOf(b)).join('・');
-  } catch { return ''; }
+  return (await fetchClassroomDayChars(classroom)).join('・');
+}
+
+// ── 授業のない日のチェック（欠席・振替フォーム）──
+// ymd: 'YYYY-MM-DD'。dayChars: 授業のある曜日（['火','木']）。空なら曜日チェックはしない（取得失敗時に申込を止めないため）。
+// 問題なければ null、あればエラー文言を返す。
+function lessonDateError(ymd, { classroom = '', dayChars = [], label = '', daysLabel = '' } = {}) {
+  if (!ymd) return null;
+  const d = new Date(ymd + 'T00:00:00');
+  const md = `${d.getMonth() + 1}月${d.getDate()}日（${DOW_CHARS[d.getDay()]}）`;
+  const prefix = label ? `${label}：` : '';
+  if (BLOCKED_DATES.has(ymd)) return `${prefix}${md}は休講日です。別の日を選んでください`;
+  if (classroom && isExtraOpenDate(classroom, ymd)) return null;
+  if (dayChars.length && !dayChars.includes(DOW_CHARS[d.getDay()])) {
+    const what = daysLabel || (classroom ? `${classroom}の授業日` : '授業日');
+    return `${prefix}${md}は${what}（${dayChars.join('・')}）ではありません`;
+  }
+  return null;
+}
+
+// 日付inputの直下にエラー表示用の<p>を用意して、文言を出し入れする
+function showDateFieldError(inputId, message) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const id = `${inputId}-closed-error`;
+  let p = document.getElementById(id);
+  if (!p) {
+    p = document.createElement('p');
+    p.id = id;
+    p.className = 'mt-1 text-xs text-red-500 hidden';
+    input.insertAdjacentElement('afterend', p);
+  }
+  p.textContent = message || '';
+  p.classList.toggle('hidden', !message);
 }
 
 // ── 教室マスタから動的取得し「教室名（曜日）」でselectへ描画する（欠席・振替フォームの教室セレクタ用）──

@@ -165,7 +165,7 @@
     <p><a href="https://rakutama-tokyo.com/privacy.html" class="underline" target="_blank" rel="noopener">プライバシーポリシー</a>｜&copy; 2026 Alpha-Brain LLC.</p>
   </footer>
 
-  <script src="/js/form-common.js"></script>
+  <script src="/js/form-common.js?v=20261210b"></script>
   <script>
     // 振替取得状況ページの「この日程で予約する」から遷移した場合、生徒番号検索とチケット選択を自動化する
     const urlParams = new URLSearchParams(window.location.search);
@@ -349,6 +349,19 @@
       document.getElementById('lookup-btn').click();
     }
 
+    // 休講日・振替教室の授業のない曜日のチェック（/js/form-common.js の BLOCKED_DATES と授業マスタ）
+    async function checkFurikaeDate() {
+      const furikaeDate = document.getElementById('furikae-date').value;
+      const classroom = document.getElementById('furikae-classroom').value;
+      const days = furikaeDate ? await fetchClassroomDayChars(classroom) : [];
+      const err = lessonDateError(furikaeDate, { classroom, dayChars: days, label: '振替受講日' });
+      showDateFieldError('furikae-date', err);
+      return err;
+    }
+    document.getElementById('furikae-date').addEventListener('change', checkFurikaeDate);
+    document.getElementById('furikae-classroom').addEventListener('change', checkFurikaeDate);
+    document.getElementById('ticket-select').addEventListener('change', checkFurikaeDate);
+
     // ── Form submission ───────────────────────────────────────────────────────
     document.getElementById('furikae-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -372,6 +385,8 @@
       if (isTodayPastCutoff(furikaeDate)) errors.push('本日分の振替予約は14:30までとなります。やむを得ない事情の場合は公式LINEにてご連絡ください。');
       const minDateError = furikaeMinDateError(furikaeClassroom, furikaeDate);
       if (minDateError) errors.push(minDateError);
+      const closedErr = await checkFurikaeDate();
+      if (closedErr) errors.push(closedErr);
 
       if (errors.length > 0) {
         errorBox.innerHTML = errors.join('<br />');
