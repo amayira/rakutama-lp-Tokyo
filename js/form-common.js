@@ -45,14 +45,22 @@ async function loadClassroomsInto(selectId) {
   } catch { /* フォールバック：HTML直書きの選択肢のまま */ }
 }
 
-// ── 校舎の運営曜日（教室マスタに曜日フィールドがないためコード側で管理）──
-// 新規開校時：kintone教室マスタに教室を登録した上で、ここにも1行追記すること。
-const CLASSROOM_DAYS = {
-  '早宮校': '火・金',
-  '氷川台校': '月・水',
-  '中村校': '月・木',
-  '平和台校': '月・木',
-};
+// ── 校舎の運営曜日：授業マスタ（App6・開講中のクラス）から自動で求める ──
+// 例：「富士見台校(火)16時クラス」「富士見台校(木)17時クラス」→「火・木」。新規開校時にコード側の追記は不要。
+const WEEKDAY_ORDER = '月火水木金土日';
+async function fetchClassroomDays(classroom) {
+  try {
+    const res = await fetch(`${API_BASE}/api/jugyo?classroom=${encodeURIComponent(classroom)}`);
+    const data = await res.json();
+    if (!res.ok || !data.success) return '';
+    const days = new Set();
+    data.classes.forEach(cls => {
+      const m = String(cls.name).match(/[(（]([月火水木金土日])[)）]/) || String(cls.id).match(/-([月火水木金土日])\d/);
+      if (m) days.add(m[1]);
+    });
+    return [...days].sort((a, b) => WEEKDAY_ORDER.indexOf(a) - WEEKDAY_ORDER.indexOf(b)).join('・');
+  } catch { return ''; }
+}
 
 // ── 教室マスタから動的取得し「教室名（曜日）」でselectへ描画する（欠席・振替フォームの教室セレクタ用）──
 // プレースホルダー（1件目のoption）はHTML側の表記をそのまま残し、以降のoptionだけ置き換える。
@@ -61,18 +69,24 @@ async function loadClassroomOptionsWithDays(selectId) {
   const sel = document.getElementById(selectId);
   if (!sel) return;
   const placeholder = sel.options[0];
-  const current = sel.value;
   try {
     const res = await fetch(`${API_BASE}/api/classrooms?orgCode=${encodeURIComponent(ORG_CODE)}`);
     const data = await res.json();
     if (!res.ok || !data.success || !Array.isArray(data.classrooms) || !data.classrooms.length) return;
+    // 表示順はサイト全体の基準順に揃える（API はレコード番号順で返すため）。基準外の教室は末尾に元の順で並ぶ
+    const ORDER = ['早宮校', '氷川台校', '中村校', '平和台校', '富士見台校', '東武練馬校'];
+    const rank = name => { const i = ORDER.indexOf(name); return i === -1 ? ORDER.length : i; };
+    const names = data.classrooms.map((c, i) => ({ name: c.name, i }))
+      .sort((a, b) => rank(a.name) - rank(b.name) || a.i - b.i)
+      .map(x => x.name);
+    const days = await Promise.all(names.map(fetchClassroomDays));
+    const current = sel.value; // 曜日取得の間に生徒検索でプリセットされた値も拾う
     sel.innerHTML = '';
     if (placeholder) sel.appendChild(placeholder);
-    data.classrooms.forEach(c => {
+    names.forEach((name, i) => {
       const opt = document.createElement('option');
-      opt.value = c.name;
-      const days = CLASSROOM_DAYS[c.name];
-      opt.textContent = days ? `${c.name}（${days}）` : c.name;
+      opt.value = name;
+      opt.textContent = days[i] ? `${name}（${days[i]}）` : name;
       sel.appendChild(opt);
     });
     if (current && [...sel.options].some(o => o.value === current)) sel.value = current;
