@@ -242,11 +242,13 @@ TOKEN_GAKUHI
 
 | ファイル | 提供するもの | 利用ページ |
 |---------|------------|-----------|
-| `js/form-common.js` | `API_BASE` / `DOMAIN_ORG_MAP`・`ORG_CODE` / `loadClassroomsInto(selectId)`（教室マスタ動的取得＋開校日保持）/ `loadTimeSlotsInto(selectId, classroom)`（教室→時刻連動）/ `setupStudentLookup({onReset,onSuccess,enableSubmitOnSuccess})`（生徒番号検索）/ グローバル `studentData`・`classroomOpenDates` | 在学生6フォーム＋nyukai・taiken |
-| `js/trial-schedule.js` | `BLOCKED_DATES`（休講日）/ `EXTRA_DATES_BY_CLASSROOM`（臨時開講）/ `FALLBACK_JUGYO_BY_CLASSROOM` / `initTrialSchedule({classroomSelectId, minDateMode})`（希望日時プルダウン一式） | trial.html / LP/trial.html / form/taiken.html |
+| `js/form-common.js` | `API_BASE` / `DOMAIN_ORG_MAP`・`ORG_CODE` / `loadClassroomsInto(selectId)`（教室マスタ動的取得＋開校日保持）/ `loadTimeSlotsInto(selectId, classroom)`（教室→時刻連動）/ `setupStudentLookup({onReset,onSuccess,enableSubmitOnSuccess})`（生徒番号検索）/ `BLOCKED_DATES`（休講日）・`EXTRA_DATES_BY_CLASSROOM`（臨時開講）/ `fetchClassroomDayChars(classroom)`（授業マスタから授業曜日）/ `lessonDateError()`・`showDateFieldError()`（休講日・授業のない曜日のチェック）/ グローバル `studentData`・`classroomOpenDates` | 在学生フォーム＋nyukai・taiken・trial・LP |
+| `js/trial-schedule.js` | `FALLBACK_JUGYO_BY_CLASSROOM` / `initTrialSchedule({classroomSelectId, minDateMode})`（希望日時プルダウン一式） | trial.html / LP/trial.html / form/taiken.html |
 
 - **依存順**: 各ページで `form-common.js` → `trial-schedule.js` → ページ固有スクリプトの順に読み込む。
-- **休講日を直すとき**は `js/trial-schedule.js` の `BLOCKED_DATES` だけ直せば体験3ページ全てに反映される（従来は3ページ個別修正だった）。
+- **休講日を直すとき**は `js/form-common.js` の `BLOCKED_DATES` だけ直せば、体験（希望日プルダウンから除外）・欠席・振替（選ぶと赤字で止める）の全フォームに反映される。正本は年間スケジュールPDF。**今のリストは2027-03-10まで＝2027年度の年間スケジュールが出たら追加する**（2026-12-10 trial-schedule.jsから移動）
+- 欠席日は生徒の受講曜日（lookupのjugyoIds先頭1文字）、振替受講日は振替教室の授業曜日（授業マスタ）でもチェックする。授業曜日が取れない時は曜日チェックを飛ばす（申込を止めないため）
+- **共通JSを変えたら、読み込みタグの `?v=` を全ページで上げる**（古いJSのキャッシュと新しいHTMLが混ざると関数未定義で送信が壊れる）
 - `minDateMode`: `'nextDay18'`（trial.html＝翌日から・18時以降は翌々日）/ `'today'`（LP/trial・taiken＝当日から）。
 - LP/trial.html の教室セレクタIDだけ `classroom-select`（他は `classroom`）。
 
