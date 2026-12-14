@@ -162,7 +162,7 @@ TOKEN_GAKUHI
 
 - **必須チェック**：`handleNyukai`＝氏・名・教室名・初回授業日（＋YYYY-MM-DD形式）／`handleTaiken`＝氏・名・メールアドレス・教室名・希望日時。未入力は400で登録拒否
   - ⚠️ 必須に追加してよいのは「東京直営＋FC加盟店の**全フォームが必ず送る項目**」のみ（workerは全組織共通のため）
-- **控えメール**：体験・入会の登録成功時、全組織分の申込内容を `k-ariyama@alpha-brain.jp`（`ADMIN_EMAIL`）へ自動送信（Gmailが控え台帳）
+- **控えメール**：体験・入会の登録成功時、東京直営分の申込内容を `info@rakutama-tokyo.com`（Googleグループ。せちさん・フレディーMuse Mailも受信。2026-12-14に有山個人宛から変更・`TOKYO_MAIL.adminTo`）へ自動送信。本部・FC加盟店分は `info@rakutama-soroban.com`
 - **失敗時セーフティネット**：kintone登録失敗時は申込内容全文＋エラーを【要対応】メールで同宛先へ通知してからエラー返却（リード取りこぼし防止）。`sendAdminEmail` は throw しない設計で、メール障害が申込処理を巻き込まない
 
 ### トークン組み合わせルール

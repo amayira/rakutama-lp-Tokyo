@@ -398,7 +398,7 @@ ${profile.footer}
 //                   異なり、楽珠名義で自動返信すると実態と食い違うため）
 // 申込控え（adminTo宛）は組織を問わず全フォーム・全送信で必ず送る。
 // 差出人・宛先・使用キーはすべて組織で切り替える：
-//   東京直営 … info@rakutama-tokyo.com  → k-ariyama@alpha-brain.jp
+//   東京直営 … info@rakutama-tokyo.com  → info@rakutama-tokyo.com（Googleグループ・2026-12-14〜）
 //   本部・加盟店 … info@rakutama-soroban.com → info@rakutama-soroban.com
 // キーが未設定の組織には送信しない（別ドメイン名義の誤送信を防ぐ）。
 const TOKYO_MAIL = {
@@ -409,7 +409,7 @@ const TOKYO_MAIL = {
   line: "https://lin.ee/oW7wspr",
   subjectSuffix: "楽珠そろばん教室 東京・練馬",
   footer: "楽珠そろばん教室（東京・練馬）｜運営：アルファーブレイン合同会社",
-  adminTo: "k-ariyama@alpha-brain.jp",
+  adminTo: "info@rakutama-tokyo.com",
 };
 
 const MAIL_PROFILES = {
