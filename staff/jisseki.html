@@ -386,10 +386,10 @@
 
       const pend = data.seito_pending || {};
       document.getElementById('st-total').textContent = seito_count.total;
-      document.getElementById('st-pending').textContent = pend.total ? `うち入会予定 ${pend.total}名（初回授業日が未来）` : '';
+      document.getElementById('st-pending').textContent = pend.total ? `うち入会予定 ${pend.total}名` : '';
       // 休会中の生徒は在籍数に含めず、別に人数だけ出す
       const kyu = data.seito_kyukai || {};
-      document.getElementById('st-kyukai').textContent = kyu.total ? `ほか休会中 ${kyu.total}名（在籍数・売上に含みません）` : '';
+      document.getElementById('st-kyukai').textContent = kyu.total ? `ほか休会中 ${kyu.total}名` : '';
       document.getElementById('schoolCards').innerHTML = schools.map(s => `
         <div class="bg-white rounded-2xl shadow-sm p-4">
           <p class="text-xs mb-1" style="color:${schoolColor(s)}">${esc(s)}</p>
