@@ -61,6 +61,10 @@ const BLOCKED_DATES = new Set([
   '2027-03-10'
 ]);
 
+// BLOCKED_DATES に休講日を登録済みの最終日。振替のコマ一覧はこの日までしか出さない
+// （これより先は祝日・休講日が未登録で、休みの日をコマとして出してしまうため）。BLOCKED_DATES を足したら一緒に更新する
+const SCHEDULE_KNOWN_UNTIL = '2027-03-10';
+
 // 通常開講曜日以外の臨時開講日（教室別）
 const EXTRA_DATES_BY_CLASSROOM = {
   '早宮校': [
@@ -303,6 +307,125 @@ function setupStudentLookup({ onReset, onSuccess, enableSubmitOnSuccess = true }
   document.getElementById('student-number').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); document.getElementById('lookup-btn').click(); }
   });
+}
+
+// ── 振替のコマ選択（振替フォーム・欠席フォーム共通）──
+// 開講コマ（日付×時刻）の一覧から選ばせる。自社直営の教室は1コマ10名が上限で、満席のコマは選べない。
+// サーバー（/api/furikae-slots）が人数を数える。休講日の除外はここ（BLOCKED_DATES）で行う。
+// 使い方: loadFurikaeSlotPicker({ containerId, classroom, from, to, onChange }) / getFurikaeSlotSelection(containerId)
+const furikaeSlotState = {};   // containerId → { reqId, selected: {date,time}|null }
+const LINE_URL = 'https://lin.ee/sFR6X8y';
+
+function slotTimeLabel(time) {
+  const [h, m] = String(time).split(':').map(Number);
+  return m ? `${h}時${m}分` : `${h}時`;
+}
+function slotDateLabel(ymd) {
+  const d = new Date(ymd + 'T00:00:00');
+  return `${d.getMonth() + 1}月${d.getDate()}日（${DOW_CHARS[d.getDay()]}）`;
+}
+function getFurikaeSlotSelection(containerId) {
+  return furikaeSlotState[containerId]?.selected ?? null;
+}
+function setFurikaeSlotMessage(containerId, html) {
+  const box = document.getElementById(containerId);
+  if (box) box.innerHTML = `<p style="font-size:12px;color:#6b7280;line-height:1.6;margin:0;">${html}</p>`;
+}
+// 選択を外して案内文を出す（教室・チケットが未選択の時など）
+function resetFurikaeSlotPicker(containerId, message) {
+  const st = furikaeSlotState[containerId] ??= { reqId: 0, selected: null };
+  st.reqId++;
+  st.selected = null;
+  setFurikaeSlotMessage(containerId, message || '');
+}
+
+// 受け付ける範囲の下限・上限（チケット期限・校舎ごとの受付開始日・休講日登録済みの最終日で丸める）。サーバーも今日〜2ヶ月先に丸める
+function furikaeSlotRange(classroom, ticketStart = '', ticketEnd = '') {
+  const start = [ticketStart, CLASSROOM_FURIKAE_START_DATE[classroom] || ''].filter(Boolean).sort().pop() || '';
+  const end = [ticketEnd || '9999-12-31', SCHEDULE_KNOWN_UNTIL].sort()[0];
+  return { from: start, to: end };
+}
+
+async function loadFurikaeSlotPicker({ containerId, classroom, from = '', to = '', ticketEnd = '', onChange }) {
+  const st = furikaeSlotState[containerId] ??= { reqId: 0, selected: null };
+  const myId = ++st.reqId;
+  st.selected = null;
+  if (onChange) onChange(null);
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  if (!classroom) { setFurikaeSlotMessage(containerId, '教室を選択してください'); return; }
+  setFurikaeSlotMessage(containerId, '<i class="fa-solid fa-spinner fa-spin"></i> 空き状況を確認しています…');
+
+  let data;
+  try {
+    const qs = new URLSearchParams({ classroom });
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    const res = await fetch(`${API_BASE}/api/furikae-slots?${qs}`);
+    data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || '');
+  } catch {
+    if (myId !== st.reqId) return;
+    setFurikaeSlotMessage(containerId, '日程の取得に失敗しました。時間をおいて、もう一度教室を選び直してください。');
+    return;
+  }
+  if (myId !== st.reqId) return; // 古いリクエストは破棄
+
+  const slots = (data.slots || []).filter(s => !BLOCKED_DATES.has(s.date) && s.date <= SCHEDULE_KNOWN_UNTIL);
+  if (!slots.length) {
+    setFurikaeSlotMessage(containerId, `選択できる日程がありません。<a href="${LINE_URL}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">公式LINE</a>にてご連絡ください。`);
+    return;
+  }
+  const allFull = data.limited && slots.every(s => s.full);
+
+  box.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'max-height:320px;overflow-y:auto;border:1px solid #d1d5db;border-radius:8px;padding:8px 12px;background:#fff;';
+  const chips = [];
+  const dates = [...new Set(slots.map(s => s.date))];
+  dates.forEach(date => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #f3f4f6;';
+    const label = document.createElement('span');
+    label.textContent = slotDateLabel(date);
+    label.style.cssText = 'font-size:13px;font-weight:700;color:#374151;min-width:96px;';
+    row.appendChild(label);
+    slots.filter(s => s.date === date).forEach(s => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.date = s.date;
+      btn.dataset.time = s.time;
+      const full = !!s.full;
+      btn.textContent = full ? `${slotTimeLabel(s.time)}（満席）` : slotTimeLabel(s.time);
+      btn.disabled = full;
+      const base = 'font-size:13px;padding:5px 14px;border-radius:9999px;border:1px solid;';
+      btn.style.cssText = full
+        ? base + 'background:#f3f4f6;color:#9ca3af;border-color:#e5e7eb;cursor:not-allowed;'
+        : base + 'background:#fff;color:#374151;border-color:#9ca3af;cursor:pointer;';
+      if (!full) {
+        btn.addEventListener('click', () => {
+          chips.forEach(c => { if (!c.disabled) c.style.cssText = base + 'background:#fff;color:#374151;border-color:#9ca3af;cursor:pointer;'; });
+          btn.style.cssText = base + 'background:#22c55e;color:#fff;border-color:#22c55e;cursor:pointer;font-weight:700;';
+          st.selected = { date: s.date, time: s.time };
+          if (onChange) onChange(st.selected);
+        });
+      }
+      chips.push(btn);
+      row.appendChild(btn);
+    });
+    wrap.appendChild(row);
+  });
+  box.appendChild(wrap);
+
+  const notes = [];
+  if (allFull) notes.push(`この教室の期間内のコマはすべて満席です。<a href="${LINE_URL}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">公式LINE</a>にてご連絡ください。`);
+  if (ticketEnd && data.to && ticketEnd > data.to) notes.push(`※${slotDateLabel(data.to)}までの日程を表示しています。それより先は、日が進むと順次表示されます。`);
+  if (notes.length) {
+    const p = document.createElement('p');
+    p.style.cssText = 'font-size:12px;color:#6b7280;line-height:1.6;margin:6px 0 0;';
+    p.innerHTML = notes.join('<br>');
+    box.appendChild(p);
+  }
 }
 
 // ── 当日締切チェック（欠席連絡・振替予約共通）──

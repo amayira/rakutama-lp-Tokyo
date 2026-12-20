@@ -816,6 +816,16 @@ async function handleKesseki(body, env) {
 
   if (!(await fillStudentFromRoster(body, env))) return STUDENT_NOT_FOUND;
 
+  // 振替も同時に予約する場合は定員チェック（自社直営の教室は1コマ10名まで）
+  if (furikaeDate) {
+    const capacityError = await checkFurikaeCapacity({
+      classroom: body["振替教室名"] ?? "",
+      date: furikaeDate,
+      time: body["時刻"] ?? "",
+    }, env);
+    if (capacityError) return capacityError;
+  }
+
   const deadline = computeSubstituteDeadline(absenceDate);
 
   const record = buildRecord({
@@ -1012,6 +1022,202 @@ async function handleAbsenceCount(params, env) {
   return { success: true, thisMonth, nextMonth };
 }
 
+// ─── 振替の定員（1コマ10名）──────────────────────────────────────────────────
+// 1コマ＝教室×日付×時間帯。人数＝通常在籍(生徒名簿のコマ)＋振替予約(App14)＋体験(App17)。
+// 欠席連絡済みの生徒は空きとして数える（その日だけ通常在籍から外す）。自社直営の教室だけが対象。
+const FURIKAE_SLOT_CAPACITY = 10;
+const FURIKAE_CAPACITY_ORG = "アルファーブレイン";
+const FURIKAE_SLOT_MAX_MONTHS = 2;
+const SLOT_DOW_CHARS = ["日", "月", "火", "水", "木", "金", "土"];
+
+function slotDowOf(ymd) {
+  return SLOT_DOW_CHARS[new Date(`${ymd}T00:00:00Z`).getUTCDay()];
+}
+function slotAddDays(ymd, n) {
+  const d = new Date(`${ymd}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+/** "17:00" / "17:00:00" / "17" → "17"（時間帯キー）。取れなければ "" */
+function slotHourOf(time) {
+  const m = String(time ?? "").match(/^(\d{1,2})/);
+  return m ? m[1].padStart(2, "0") : "";
+}
+
+/** 授業マスタの1レコード → { dow, hour, minute }。曜日・時刻が読めなければ null */
+function parseJugyoSlot(rec) {
+  const id = String(rec["授業ID"]?.value ?? "");
+  const name = String(rec["授業名"]?.value ?? "");
+  const dow = (name.match(/[(（]([月火水木金土日])[)）]/) || id.match(/-([月火水木金土日])\d/) || [])[1];
+  if (!dow) return null;
+  let hour = "", minute = "00";
+  const mName = name.match(/(\d{1,2})時(?:(\d{1,2})分)?/);
+  const mId = id.match(/(\d{2})(\d{2})$/);
+  if (mName) { hour = mName[1].padStart(2, "0"); minute = String(mName[2] ?? "0").padStart(2, "0"); }
+  else if (mId) { hour = mId[1]; minute = mId[2]; }
+  if (!hour) return null;
+  return { dow, hour, minute };
+}
+
+/** この教室は自社直営（定員チェックの対象）か。教室マスタの組織選択で判定 */
+async function isCapacityClassroom(classroom, env) {
+  if (!classroom) return false;
+  const data = await kintoneGet(APP.KYOSHITSU, `教室名 = "${escapeQueryValue(classroom)}" limit 1`, env.TOKEN_KYOSHITSU);
+  const rec = data.records?.[0];
+  if (!rec) return false;
+  return (rec["組織選択"]?.value ?? []).some((o) => o.code === FURIKAE_CAPACITY_ORG);
+}
+
+/**
+ * 教室の from〜to（YYYY-MM-DD）の各日×時間帯の人数を数える。
+ * 返り値: Map("YYYY-MM-DD|HH" → 人数)
+ * excludeTicketId: この振替チケット自身は数えない（予約し直しの二重計上防止）
+ */
+async function countSlotOccupancy(classroom, from, to, env, excludeTicketId = "") {
+  const cq = escapeQueryValue(classroom);
+  const [rosterData, absData, furiData, taikenData] = await Promise.all([
+    kintoneGet(APP.SEITO_NEW,
+      `所属組織 in ("${FURIKAE_CAPACITY_ORG}") and 教室名 = "${cq}" and (退会日 = "" or 退会日 >= "${from}") limit 500`,
+      env.TOKEN_SEITO_NEW),
+    kintoneGet(APP.FURIKAE,
+      `教室名 = "${cq}" and 欠席日 >= "${from}" and 欠席日 <= "${to}" limit 500`,
+      env.TOKEN_FURIKAE),
+    kintoneGet(APP.FURIKAE,
+      `振替教室名 = "${cq}" and 振替受講日 >= "${from}" and 振替受講日 <= "${to}" limit 500`,
+      env.TOKEN_FURIKAE),
+    kintoneGet(APP.TAIKEN,
+      `教室名 = "${cq}" and 体験参加日 >= "${from}" and 体験参加日 <= "${to}" limit 500`,
+      env.TOKEN_TAIKEN),
+  ]);
+
+  const counts = new Map();
+  const add = (date, hour) => {
+    if (!hour) return;
+    const k = `${date}|${hour}`;
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  };
+  const mainNo = (sn) => String(sn ?? "").trim().toUpperCase().split("-")[0];
+
+  // 欠席連絡済み（生徒番号のメイン番号＋欠席日）。種別は問わない
+  const absent = new Set();
+  for (const rec of absData.records ?? []) {
+    absent.add(`${mainNo(rec["生徒番号"]?.value)}|${rec["欠席日"]?.value ?? ""}`);
+  }
+
+  // 通常在籍：生徒番号に "-" を含むサブ番号とテスト生徒A0000は数えない（実績集計と同じ基準）
+  const students = (rosterData.records ?? []).filter((r) => {
+    const no = String(r["生徒番号"]?.value ?? "");
+    return !no.includes("-") && no !== "A0000";
+  });
+  const days = [];
+  for (let d = from; d <= to; d = slotAddDays(d, 1)) days.push(d);
+  for (const rec of students) {
+    const no = mainNo(rec["生徒番号"]?.value);
+    const slots = ["コマ1", "コマ2", "コマ3", "コマ4", "コマ5"]
+      .map((f) => String(rec[f]?.value ?? "").trim())
+      .filter(Boolean)
+      .map((s) => s.match(/([月火水木金土日])(\d{2})/))
+      .filter(Boolean)
+      .map((m) => ({ dow: m[1], hour: m[2] }));
+    if (!slots.length) continue;
+    for (const day of days) {
+      if (!isActiveAt(rec, day)) continue;
+      if (isOnLeaveAt(rec, day, true)) continue;
+      const todays = slots.filter((s) => s.dow === slotDowOf(day));
+      if (!todays.length) continue;
+      // 欠席連絡済みなら空き扱い。同じ曜日に2コマある生徒は、どちらの枠か特定できないので数えたまま（安全側）
+      if (absent.has(`${no}|${day}`) && todays.length === 1) continue;
+      for (const s of new Set(todays.map((t) => t.hour))) add(day, s);
+    }
+  }
+
+  // 振替予約済み
+  for (const rec of furiData.records ?? []) {
+    if (excludeTicketId && String(rec["$id"]?.value) === String(excludeTicketId)) continue;
+    add(rec["振替受講日"]?.value ?? "", slotHourOf(rec["時刻"]?.value));
+  }
+  // 体験（欠席は除く）
+  for (const rec of taikenData.records ?? []) {
+    if ((rec["出欠"]?.value ?? []).includes("欠席")) continue;
+    add(rec["体験参加日"]?.value ?? "", slotHourOf(rec["時刻"]?.value));
+  }
+  return counts;
+}
+
+/**
+ * GET /api/furikae-slots?classroom=教室名&from=YYYY-MM-DD&to=YYYY-MM-DD
+ * 開講コマ（日付×時間帯）の一覧と、人数・満席フラグを返す。
+ * 範囲は「今日（14:45を過ぎたら明日）〜今日から2ヶ月先」に丸める。
+ * 休講日の除外はフォーム側（BLOCKED_DATES）。自社直営でない教室は limited:false（人数は返さない）。
+ */
+async function handleFurikaeSlots(params, env) {
+  const classroom = params.get("classroom");
+  if (!classroom) return { success: false, error: "classroom は必須です", status: 400 };
+  const re = /^\d{4}-\d{2}-\d{2}$/;
+  const today = tokyoToday();
+  const minFrom = isTodayPastCutoff(today) ? slotAddDays(today, 1) : today;
+  const maxTo = addMonthsToYMD(today, FURIKAE_SLOT_MAX_MONTHS);
+  const reqFrom = re.test(params.get("from") ?? "") ? params.get("from") : minFrom;
+  const reqTo = re.test(params.get("to") ?? "") ? params.get("to") : maxTo;
+  const from = reqFrom > minFrom ? reqFrom : minFrom;
+  const to = reqTo < maxTo ? reqTo : maxTo;
+
+  const jugyo = await kintoneGet(
+    APP.JUGYO,
+    `教室名 = "${escapeQueryValue(classroom)}" and 開講状況 in ("開講中") limit 100`,
+    env.TOKEN_JUGYO
+  );
+  const classes = new Map(); // "曜日|HH:MM" → { dow, hour, minute }
+  for (const rec of jugyo.records ?? []) {
+    const s = parseJugyoSlot(rec);
+    if (s) classes.set(`${s.dow}|${s.hour}:${s.minute}`, s);
+  }
+
+  const limited = await isCapacityClassroom(classroom, env);
+  const counts = limited && from <= to && classes.size
+    ? await countSlotOccupancy(classroom, from, to, env)
+    : new Map();
+
+  const slots = [];
+  for (let d = from; d <= to; d = slotAddDays(d, 1)) {
+    const dow = slotDowOf(d);
+    for (const s of classes.values()) {
+      if (s.dow !== dow) continue;
+      const slot = { date: d, dow, time: `${s.hour}:${s.minute}` };
+      if (limited) {
+        const n = counts.get(`${d}|${s.hour}`) ?? 0;
+        slot.full = n >= FURIKAE_SLOT_CAPACITY;
+      }
+      slots.push(slot);
+    }
+  }
+  slots.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+  return { success: true, limited, capacity: FURIKAE_SLOT_CAPACITY, from, to, slots };
+}
+
+/**
+ * 振替予約の送信時チェック（画面を通さない・同時送信の抜け対策）。
+ * 自社直営の教室だけ対象。時刻が無いとコマを特定できないので必須。
+ * 問題なければ null、あればエラーレスポンスを返す。
+ */
+async function checkFurikaeCapacity({ classroom, date, time, ticketId }, env) {
+  if (!classroom || !date) return null;
+  if (!(await isCapacityClassroom(classroom, env))) return null;
+  const hour = slotHourOf(time);
+  if (!hour) {
+    return { success: false, error: "振替受講日の時刻（コマ）を選択してください。", status: 400 };
+  }
+  const counts = await countSlotOccupancy(classroom, date, date, env, ticketId);
+  if ((counts.get(`${date}|${hour}`) ?? 0) >= FURIKAE_SLOT_CAPACITY) {
+    return {
+      success: false,
+      error: "選択した日時は満席になりました。お手数ですが、別の日時を選び直してください。",
+      status: 409,
+    };
+  }
+  return null;
+}
+
 /**
  * GET /api/furikae-tickets?studentNumber=A0000
  * Returns unused, not-yet-expired 振替tickets from App 14 for the student
@@ -1115,6 +1321,15 @@ async function handleFurikae(body, env) {
   if (isTodayPastCutoff(body["振替受講日"] ?? "")) {
     return { success: false, error: "本日分の振替予約は14:30までとなります。やむを得ない事情の場合は公式LINEにてご連絡ください。", status: 400 };
   }
+
+  // 定員チェック（自社直営の教室は1コマ10名まで）
+  const capacityError = await checkFurikaeCapacity({
+    classroom: body["振替受講教室"] ?? "",
+    date: body["振替受講日"] ?? "",
+    time: body["時刻"] ?? "",
+    ticketId,
+  }, env);
+  if (capacityError) return capacityError;
 
   const record = buildRecord({
     振替受講日: body["振替受講日"] ?? "",
@@ -2666,6 +2881,8 @@ export default {
           result = await handleGakuhi(params, env);
         } else if (path === "/api/furikae-tickets") {
           result = await handleFurikaeTickets(params, env);
+        } else if (path === "/api/furikae-slots") {
+          result = await handleFurikaeSlots(params, env);
         } else if (path === "/api/furikae-status") {
           result = await handleFurikaeStatus(params, env);
         } else if (path === "/api/absence-count") {
