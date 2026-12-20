@@ -252,7 +252,7 @@
         box.innerHTML = '<p style="font-size:12px;color:#6b7280;margin:0;">生徒番号を検索すると、受講コマが表示されます</p>';
         return;
       }
-      const start = new Date(); start.setDate(start.getDate() - 7);
+      const start = new Date(); // 今日以降のコマだけ表示（過去日は出さない）
       const wrap = document.createElement('div');
       wrap.style.cssText = 'max-height:320px;overflow-y:auto;border:1px solid #d1d5db;border-radius:8px;padding:8px 12px;background:#fff;';
       const chips = [];
