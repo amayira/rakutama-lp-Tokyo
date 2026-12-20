@@ -835,6 +835,7 @@ async function handleKesseki(body, env) {
     氏: body["氏"] ?? "",
     名: body["名"] ?? "",
     欠席日: absenceDate,
+    欠席時刻: toKintoneTime(body["欠席時刻"]),
     振替期日_始_: deadline.start,
     振替期日_終_: deadline.end,
     振替受講日: body["振替受講日"] ?? "",
@@ -1101,7 +1102,9 @@ async function countSlotOccupancy(classroom, from, to, env, excludeTicketId = ""
   // 欠席連絡済み（生徒番号のメイン番号＋欠席日）。種別は問わない
   const absent = new Set();
   for (const rec of absData.records ?? []) {
-    absent.add(`${mainNo(rec["生徒番号"]?.value)}|${rec["欠席日"]?.value ?? ""}`);
+    const k = `${mainNo(rec["生徒番号"]?.value)}|${rec["欠席日"]?.value ?? ""}`;
+    const h = slotHourOf(rec["欠席時刻"]?.value);
+    absent.add(h ? `${k}|${h}` : k); // 欠席時刻があれば、そのコマだけ空き扱い（無ければ従来どおり日付単位）
   }
 
   // 通常在籍：生徒番号に "-" を含むサブ番号とテスト生徒A0000は数えない（実績集計と同じ基準）
@@ -1126,8 +1129,11 @@ async function countSlotOccupancy(classroom, from, to, env, excludeTicketId = ""
       const todays = slots.filter((s) => s.dow === slotDowOf(day));
       if (!todays.length) continue;
       // 欠席連絡済みなら空き扱い。同じ曜日に2コマある生徒は、どちらの枠か特定できないので数えたまま（安全側）
-      if (absent.has(`${no}|${day}`) && todays.length === 1) continue;
-      for (const s of new Set(todays.map((t) => t.hour))) add(day, s);
+      const legacyAbsent = absent.has(`${no}|${day}`) && todays.length === 1;
+      for (const s of new Set(todays.map((t) => t.hour))) {
+        if (legacyAbsent || absent.has(`${no}|${day}|${s}`)) continue;
+        add(day, s);
+      }
     }
   }
 

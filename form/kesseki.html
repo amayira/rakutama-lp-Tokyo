@@ -93,10 +93,11 @@
 
           <!-- 欠席日 -->
           <div class="mb-4">
-            <label class="block text-sm font-medium text-gray-700 mb-1">欠席日 <span class="text-red-500">*</span></label>
-            <input type="date" id="absence-date" required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
-            <p class="mt-1 text-xs text-gray-400">当日分のご連絡は14:30までとなります。やむを得ない事情の場合は<a href="https://lin.ee/sFR6X8y" target="_blank" rel="noopener noreferrer" class="underline hover:text-gray-600">公式LINE</a>にてご連絡ください。</p>
+            <label class="block text-sm font-medium text-gray-700 mb-1">欠席日・時刻（コマ） <span class="text-red-500">*</span></label>
+            <input type="hidden" id="absence-date" />
+            <input type="hidden" id="absence-time" />
+            <div id="absence-slot-picker"></div>
+            <p class="mt-1 text-xs text-gray-400">お休みするコマ（日付と時刻）を選んでください。当日分のご連絡は14:30までとなります。やむを得ない事情の場合は<a href="https://lin.ee/sFR6X8y" target="_blank" rel="noopener noreferrer" class="underline hover:text-gray-600">公式LINE</a>にてご連絡ください。</p>
           </div>
 
           <!-- 振替希望期限（自動） -->
@@ -236,6 +237,62 @@
     }
     resetFurikaeSlotPicker('furikae-slot-picker', '先に欠席日を選択してください');
 
+    // 欠席するコマの選択（生徒自身の受講コマ×日付の一覧から選ぶ。休講日は出ない）
+    // 選んだ日付・時刻は hidden の absence-date / absence-time に入れ、従来どおり change を発火する
+    function renderAbsencePicker() {
+      const box = document.getElementById('absence-slot-picker');
+      const dateInput = document.getElementById('absence-date');
+      const timeInput = document.getElementById('absence-time');
+      dateInput.value = ''; timeInput.value = '';
+      const records = studentData?.student?.records || [];
+      const lessons = records.flatMap(r => r.jugyoIds || [])
+        .map(j => String(j).match(/([月火水木金土日])(\d{2})/)).filter(Boolean)
+        .map(m => ({ dow: m[1], hour: m[2] }));
+      if (!lessons.length) {
+        box.innerHTML = '<p style="font-size:12px;color:#6b7280;margin:0;">生徒番号を検索すると、受講コマが表示されます</p>';
+        return;
+      }
+      const start = new Date(); start.setDate(start.getDate() - 7);
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'max-height:320px;overflow-y:auto;border:1px solid #d1d5db;border-radius:8px;padding:8px 12px;background:#fff;';
+      const chips = [];
+      const base = 'font-size:13px;padding:5px 14px;border-radius:9999px;border:1px solid;';
+      const idle = base + 'background:#fff;color:#374151;border-color:#9ca3af;cursor:pointer;';
+      for (let d = new Date(start); toYMD(d) <= SCHEDULE_KNOWN_UNTIL; d.setDate(d.getDate() + 1)) {
+        const ymd = toYMD(d);
+        if (BLOCKED_DATES.has(ymd)) continue;
+        const todays = lessons.filter(l => l.dow === DOW[d.getDay()]);
+        if (!todays.length) continue;
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #f3f4f6;';
+        const label = document.createElement('span');
+        label.textContent = slotDateLabel(ymd);
+        label.style.cssText = 'font-size:13px;font-weight:700;color:#374151;min-width:96px;';
+        row.appendChild(label);
+        [...new Set(todays.map(l => l.hour))].sort().forEach(hour => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const past = isTodayPastCutoff(ymd);
+          btn.textContent = past ? `${Number(hour)}時（受付終了）` : `${Number(hour)}時`;
+          btn.disabled = past;
+          btn.style.cssText = past ? base + 'background:#f3f4f6;color:#9ca3af;border-color:#e5e7eb;cursor:not-allowed;' : idle;
+          if (!past) btn.addEventListener('click', () => {
+            chips.forEach(c => { if (!c.disabled) c.style.cssText = idle; });
+            btn.style.cssText = base + 'background:#22c55e;color:#fff;border-color:#22c55e;cursor:pointer;font-weight:700;';
+            dateInput.value = ymd;
+            timeInput.value = `${hour}:00`;
+            dateInput.dispatchEvent(new Event('change'));
+          });
+          chips.push(btn);
+          row.appendChild(btn);
+        });
+        wrap.appendChild(row);
+      }
+      box.innerHTML = '';
+      box.appendChild(wrap);
+    }
+    document.getElementById('absence-slot-picker').innerHTML = '<p style="font-size:12px;color:#6b7280;margin:0;">生徒番号を検索すると、受講コマが表示されます</p>';
+
     // 欠席日の曜日から該当レコード（メイン or サブ）を返す
     const DOW = ['日','月','火','水','木','金','土'];
     function resolveActiveRecord(absenceDateValue) {
@@ -290,6 +347,7 @@
         classroomSelect.value = '';
         classroomSelect.disabled = true;
         resetFurikaeSlotPicker('furikae-slot-picker', '先に欠席日を選択してください');
+        renderAbsencePicker();
         document.getElementById('info-absence-this').textContent = '―';
         document.getElementById('info-absence-next').textContent = '―';
       },
@@ -299,8 +357,9 @@
         classroomSelect.disabled = false;
         const activeRec = resolveActiveRecord(document.getElementById('absence-date').value);
         if (activeRec?.classroom) classroomSelect.value = activeRec.classroom;
+        renderAbsencePicker();
+        updateDeadline('');
         reloadFurikaeSlots();
-        checkLessonDates();
 
         // 今月・来月の自己都合欠席回数を取得
         const studentNumber = document.getElementById('student-number').value.trim();
@@ -334,7 +393,7 @@
 
       const errors = [];
       if (!studentData) errors.push('生徒番号を検索してください');
-      if (!absenceDate) errors.push('欠席日を選択してください');
+      if (!absenceDate) errors.push('欠席するコマ（日付と時刻）を選択してください');
       if (!isMiteijou && !furikaeClassroom) errors.push('振替受講教室を選択してください');
       if (!isMiteijou && !furikaeDate) errors.push('振替受講日・時刻を選択してください（決まっていない場合は「未定」にチェック）');
       if (isTodayPastCutoff(absenceDate)) errors.push('本日分の欠席連絡は14:30までとなります。やむを得ない事情の場合は公式LINEにてご連絡ください。');
@@ -373,6 +432,7 @@
             氏: s.familyName,
             名: s.givenName,
             欠席日: absenceDate,
+            欠席時刻: document.getElementById('absence-time').value,
             振替期日_始_: substituteDeadlineStart,
             振替期日_終_: substituteDeadlineEnd,
             振替受講日: furikaeDate,
