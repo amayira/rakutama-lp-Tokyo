@@ -163,7 +163,10 @@ async function loadClassroomOptionsWithDays(selectId) {
     // 表示順はサイト全体の基準順に揃える（API はレコード番号順で返すため）。基準外の教室は末尾に元の順で並ぶ
     const ORDER = ['早宮校', '氷川台校', '中村校', '平和台校', '富士見台校', '東武練馬校'];
     const rank = name => { const i = ORDER.indexOf(name); return i === -1 ? ORDER.length : i; };
-    const names = data.classrooms.map((c, i) => ({ name: c.name, i }))
+    // 開校日前の教室は振替先に出さない（開校日当日から自動で表示される）
+    const today = new Date();
+    const opened = data.classrooms.filter(c => !c.openDate || new Date(`${c.openDate}T00:00:00+09:00`) <= today);
+    const names = opened.map((c, i) => ({ name: c.name, i }))
       .sort((a, b) => rank(a.name) - rank(b.name) || a.i - b.i)
       .map(x => x.name);
     // 閉校予定で教室マスタは「閉校」でも、在籍者の最終授業日までは振替先に残す（期限を過ぎたら自動で消える）
