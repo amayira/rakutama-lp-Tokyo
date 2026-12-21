@@ -1557,10 +1557,10 @@ async function handleNyukai(body, env, origin) {
 
   // 控え・障害通知メール用（fields には kintone用の組織フィールドが無いので別途足す）
   const mailFields = { 所属組織: orgCode, ...fields };
-  // 利用規約への同意（版の日付）。送ってくるのは東京の入会フォームだけ
+  // 入会規約への同意（版の日付）。送ってくるのは東京の入会フォームだけ
   const termsVersion = /^\d{4}-\d{2}-\d{2}$/.test(String(body["termsVersion"] ?? "")) ? body["termsVersion"] : "";
   const termsNote = termsVersion ? `同意済み（${termsVersion}版） https://rakutama-tokyo.com/terms.html` : "";
-  if (termsNote) mailFields["利用規約"] = termsNote;
+  if (termsNote) mailFields["入会規約"] = termsNote;
 
   const token = [env.TOKEN_SEITO_NEW, env.TOKEN_KYOSHITSU, env.TOKEN_GAKUHI]
     .filter(Boolean).join(",");
@@ -1604,7 +1604,7 @@ async function handleNyukai(body, env, origin) {
           ["教室", student["教室名"]],
           ["初回授業日", student["初回授業日"]],
           ["コース", student["gakuhiName"]],
-          ["利用規約", termsNote],
+          ["入会規約", termsNote],
         ],
         org: orgCode,
         env,
