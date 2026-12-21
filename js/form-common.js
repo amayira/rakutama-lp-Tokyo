@@ -144,6 +144,11 @@ function showDateFieldError(inputId, message) {
   p.classList.toggle('hidden', !message);
 }
 
+// ── 閉校予定の教室と最終授業月の末日（体験・入会フォームには影響しない）──
+const CLOSING_CLASSROOM_LAST_DATE = {
+  '東武練馬校': '2027-02-28',
+};
+
 // ── 教室マスタから動的取得し「教室名（曜日）」でselectへ描画する（欠席・振替フォームの教室セレクタ用）──
 // プレースホルダー（1件目のoption）はHTML側の表記をそのまま残し、以降のoptionだけ置き換える。
 // disabled状態や選択値のプリセットは呼び出し側のロジックに任せる。
@@ -161,6 +166,13 @@ async function loadClassroomOptionsWithDays(selectId) {
     const names = data.classrooms.map((c, i) => ({ name: c.name, i }))
       .sort((a, b) => rank(a.name) - rank(b.name) || a.i - b.i)
       .map(x => x.name);
+    // 閉校予定で教室マスタは「閉校」でも、在籍者の最終授業日までは振替先に残す（期限を過ぎたら自動で消える）
+    Object.entries(CLOSING_CLASSROOM_LAST_DATE).forEach(([name, last]) => {
+      if (new Date() <= new Date(`${last}T23:59:59+09:00`) && !names.includes(name)) {
+        names.push(name);
+        names.sort((a, b) => rank(a) - rank(b));
+      }
+    });
     const days = await Promise.all(names.map(fetchClassroomDays));
     const current = sel.value; // 曜日取得の間に生徒検索でプリセットされた値も拾う
     sel.innerHTML = '';
