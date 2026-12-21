@@ -816,7 +816,7 @@ async function handleKesseki(body, env) {
 
   if (!(await fillStudentFromRoster(body, env))) return STUDENT_NOT_FOUND;
 
-  // 振替も同時に予約する場合は定員チェック（自社直営の教室は1コマ10名まで）
+  // 振替も同時に予約する場合は定員チェック（自社直営の教室は1コマ12名まで）
   if (furikaeDate) {
     const capacityError = await checkFurikaeCapacity({
       classroom: body["振替教室名"] ?? "",
@@ -1023,10 +1023,10 @@ async function handleAbsenceCount(params, env) {
   return { success: true, thisMonth, nextMonth };
 }
 
-// ─── 振替の定員（1コマ10名）──────────────────────────────────────────────────
+// ─── 振替の定員（1コマ12名）──────────────────────────────────────────────────
 // 1コマ＝教室×日付×時間帯。人数＝通常在籍(生徒名簿のコマ)＋振替予約(App14)＋体験(App17)。
 // 欠席連絡済みの生徒は空きとして数える（その日だけ通常在籍から外す）。自社直営の教室だけが対象。
-const FURIKAE_SLOT_CAPACITY = 10;
+const FURIKAE_SLOT_CAPACITY = 12;
 const FURIKAE_CAPACITY_ORG = "アルファーブレイン";
 const FURIKAE_SLOT_MAX_MONTHS = 2;
 const SLOT_DOW_CHARS = ["日", "月", "火", "水", "木", "金", "土"];
@@ -1328,7 +1328,7 @@ async function handleFurikae(body, env) {
     return { success: false, error: "本日分の振替予約は14:30までとなります。やむを得ない事情の場合は公式LINEにてご連絡ください。", status: 400 };
   }
 
-  // 定員チェック（自社直営の教室は1コマ10名まで）
+  // 定員チェック（自社直営の教室は1コマ12名まで）
   const capacityError = await checkFurikaeCapacity({
     classroom: body["振替受講教室"] ?? "",
     date: body["振替受講日"] ?? "",

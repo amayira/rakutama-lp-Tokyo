@@ -310,7 +310,7 @@ function setupStudentLookup({ onReset, onSuccess, enableSubmitOnSuccess = true }
 }
 
 // ── 振替のコマ選択（振替フォーム・欠席フォーム共通）──
-// 開講コマ（日付×時刻）の一覧から選ばせる。自社直営の教室は1コマ10名が上限で、満席のコマは選べない。
+// 開講コマ（日付×時刻）の一覧から選ばせる。自社直営の教室は1コマ12名が上限で、満席のコマは選べない。
 // サーバー（/api/furikae-slots）が人数を数える。休講日の除外はここ（BLOCKED_DATES）で行う。
 // 使い方: loadFurikaeSlotPicker({ containerId, classroom, from, to, onChange }) / getFurikaeSlotSelection(containerId)
 const furikaeSlotState = {};   // containerId → { reqId, selected: {date,time}|null }
