@@ -332,6 +332,12 @@
           </div>
         </div>
 
+        <!-- 利用規約への同意 -->
+        <label class="flex items-start gap-3 border border-gray-200 rounded-xl px-4 py-3 mb-4 cursor-pointer bg-white">
+          <input type="checkbox" id="agree-terms" class="accent-green-500 w-4 h-4 flex-shrink-0 mt-0.5" />
+          <span class="text-sm text-gray-700"><a href="https://rakutama-tokyo.com/terms.html" target="_blank" rel="noopener" class="underline font-medium">利用規約</a>に同意します（必須）<br><span class="text-xs text-gray-500">返金、退会の締切（希望月の10日まで）、閉校時の取扱いなどを定めています。</span></span>
+        </label>
+
         <!-- Submit Button -->
         <button type="submit" id="submit-btn"
           class="w-full bg-green-500 hover:bg-green-600 text-white font-black text-base py-3 rounded-full shadow-md transition font-display flex items-center justify-center gap-2">
@@ -621,6 +627,8 @@
       if (jugyoIds.length === 0) errors.push('希望クラスを1つ以上選択してください');
       if (gakuhiSelect.selectedIndex <= 0) errors.push('月謝コースを選択してください');
 
+      if (!document.getElementById('agree-terms').checked) errors.push('利用規約への同意にチェックを入れてください');
+
       if (errors.length > 0) {
         errorBox.innerHTML = errors.join('<br />');
         errorBox.classList.remove('hidden');
@@ -641,6 +649,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             isSibling: false,
+            termsVersion: '2026-12-21',
             sorobanOrders,
             notes,
             guardian: {
