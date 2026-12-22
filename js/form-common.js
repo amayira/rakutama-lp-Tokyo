@@ -30,7 +30,7 @@ async function loadClassroomsInto(selectId) {
     sel.innerHTML = '<option value="">選択してください</option>';
     classroomOpenDates = {};
     // 表示順はサイト全体の基準順に揃える（API はレコード番号順で返すため）。基準外の教室は末尾に元の順で並ぶ
-    const ORDER = ['早宮校', '氷川台校', '中村校', '平和台校', '富士見台校', '東武練馬校'];
+    const ORDER = ['早宮校', '氷川台校', '中村校', '平和台校', '富士見台校', '東武練馬校', '江古田校', '石神井公園校', 'ときわ台校'];
     const rank = name => { const i = ORDER.indexOf(name); return i === -1 ? ORDER.length : i; };
     const sorted = data.classrooms.map((c, i) => ({ c, i }))
       .sort((a, b) => rank(a.c.name) - rank(b.c.name) || a.i - b.i)
@@ -161,7 +161,7 @@ async function loadClassroomOptionsWithDays(selectId) {
     const data = await res.json();
     if (!res.ok || !data.success || !Array.isArray(data.classrooms) || !data.classrooms.length) return;
     // 表示順はサイト全体の基準順に揃える（API はレコード番号順で返すため）。基準外の教室は末尾に元の順で並ぶ
-    const ORDER = ['早宮校', '氷川台校', '中村校', '平和台校', '富士見台校', '東武練馬校'];
+    const ORDER = ['早宮校', '氷川台校', '中村校', '平和台校', '富士見台校', '東武練馬校', '江古田校', '石神井公園校', 'ときわ台校'];
     const rank = name => { const i = ORDER.indexOf(name); return i === -1 ? ORDER.length : i; };
     // 開校日前の教室は振替先に出さない（開校日当日から自動で表示される）
     const today = new Date();
