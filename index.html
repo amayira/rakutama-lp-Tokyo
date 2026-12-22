@@ -1042,5 +1042,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 })();
 </script>
 
+<script>
+// 広告などのUTMを同じタブの間保持し、体験申込（trial.html）の「流入元」へ引き継ぐ
+(function(){
+    var qs = new URLSearchParams(location.search);
+    if (!qs.get('utm_source')) return;
+    var utm = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function(k){
+        var v = qs.get(k);
+        if (v) utm[k] = v.slice(0, 100);
+    });
+    try { sessionStorage.setItem('rakutama_trial_utm', JSON.stringify(utm)); } catch (e) {}
+})();
+</script>
+
 </body>
 </html>
