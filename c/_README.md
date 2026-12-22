@@ -26,5 +26,5 @@
 | 練馬駅前校 | 自前（集合住宅） | https://rakutama-tokyo.com/c/nerima-s |
 | 石神井公園校 | 外注（戸建） | https://rakutama-tokyo.com/c/shakujii-g |
 | 石神井公園校 | 自前（集合住宅） | https://rakutama-tokyo.com/c/shakujii-s |
-| 常盤台校 | 外注（戸建） | https://rakutama-tokyo.com/c/tokiwadai-g |
-| 常盤台校 | 自前（集合住宅） | https://rakutama-tokyo.com/c/tokiwadai-s |
+| ときわ台校 | 外注（戸建） | https://rakutama-tokyo.com/c/tokiwadai-g |
+| ときわ台校 | 自前（集合住宅） | https://rakutama-tokyo.com/c/tokiwadai-s |
