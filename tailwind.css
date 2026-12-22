@@ -899,6 +899,10 @@ video {
   height: 2.5rem;
 }
 
+.h-11 {
+  height: 2.75rem;
+}
+
 .h-12 {
   height: 3rem;
 }
@@ -1434,9 +1438,9 @@ video {
   border-style: dashed;
 }
 
-.border-\[\#4A96AE\] {
+.border-\[\#2398B0\] {
   --tw-border-opacity: 1;
-  border-color: rgb(74 150 174 / var(--tw-border-opacity, 1));
+  border-color: rgb(35 152 176 / var(--tw-border-opacity, 1));
 }
 
 .border-accent {
@@ -1474,31 +1478,17 @@ video {
   border-color: rgb(55 65 81 / var(--tw-border-opacity, 1));
 }
 
-.border-green-200 {
-  --tw-border-opacity: 1;
-  border-color: rgb(187 247 208 / var(--tw-border-opacity, 1));
-}
-
-.border-green-500 {
-  --tw-border-opacity: 1;
-  border-color: rgb(34 197 94 / var(--tw-border-opacity, 1));
-}
-
-.border-green-500\/30 {
-  border-color: rgb(34 197 94 / 0.3);
-}
-
 .border-primary {
   --tw-border-opacity: 1;
-  border-color: rgb(74 150 174 / var(--tw-border-opacity, 1));
+  border-color: rgb(35 152 176 / var(--tw-border-opacity, 1));
 }
 
 .border-primary\/20 {
-  border-color: rgb(74 150 174 / 0.2);
+  border-color: rgb(35 152 176 / 0.2);
 }
 
 .border-primary\/30 {
-  border-color: rgb(74 150 174 / 0.3);
+  border-color: rgb(35 152 176 / 0.3);
 }
 
 .border-red-300 {
@@ -1521,9 +1511,9 @@ video {
   background-color: rgb(6 199 85 / var(--tw-bg-opacity, 1));
 }
 
-.bg-\[\#EAF6FB\] {
+.bg-\[\#E0F2F7\] {
   --tw-bg-opacity: 1;
-  background-color: rgb(234 246 251 / var(--tw-bg-opacity, 1));
+  background-color: rgb(224 242 247 / var(--tw-bg-opacity, 1));
 }
 
 .bg-\[\#F7FBFA\] {
@@ -1617,22 +1607,9 @@ video {
   background-color: rgb(220 252 231 / var(--tw-bg-opacity, 1));
 }
 
-.bg-green-50 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(240 253 244 / var(--tw-bg-opacity, 1));
-}
-
 .bg-green-500 {
   --tw-bg-opacity: 1;
   background-color: rgb(34 197 94 / var(--tw-bg-opacity, 1));
-}
-
-.bg-green-500\/10 {
-  background-color: rgb(34 197 94 / 0.1);
-}
-
-.bg-green-500\/5 {
-  background-color: rgb(34 197 94 / 0.05);
 }
 
 .bg-lime-100 {
@@ -1652,19 +1629,19 @@ video {
 
 .bg-primary {
   --tw-bg-opacity: 1;
-  background-color: rgb(74 150 174 / var(--tw-bg-opacity, 1));
+  background-color: rgb(35 152 176 / var(--tw-bg-opacity, 1));
 }
 
 .bg-primary\/10 {
-  background-color: rgb(74 150 174 / 0.1);
+  background-color: rgb(35 152 176 / 0.1);
 }
 
 .bg-primary\/20 {
-  background-color: rgb(74 150 174 / 0.2);
+  background-color: rgb(35 152 176 / 0.2);
 }
 
 .bg-primary\/5 {
-  background-color: rgb(74 150 174 / 0.05);
+  background-color: rgb(35 152 176 / 0.05);
 }
 
 .bg-purple-100 {
@@ -1721,10 +1698,6 @@ video {
   background-color: rgb(254 252 232 / var(--tw-bg-opacity, 1));
 }
 
-.bg-gradient-to-br {
-  background-image: linear-gradient(to bottom right, var(--tw-gradient-stops));
-}
-
 .bg-gradient-to-t {
   background-image: linear-gradient(to top, var(--tw-gradient-stops));
 }
@@ -1733,21 +1706,6 @@ video {
   --tw-gradient-from: rgb(0 0 0 / 0.45) var(--tw-gradient-from-position);
   --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
-}
-
-.from-teal-50 {
-  --tw-gradient-from: #f0fdfa var(--tw-gradient-from-position);
-  --tw-gradient-to: rgb(240 253 250 / 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
-}
-
-.via-green-50 {
-  --tw-gradient-to: rgb(240 253 244 / 0)  var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), #f0fdf4 var(--tw-gradient-via-position), var(--tw-gradient-to);
-}
-
-.to-teal-100 {
-  --tw-gradient-to: #ccfbf1 var(--tw-gradient-to-position);
 }
 
 .to-transparent {
@@ -2140,9 +2098,9 @@ video {
   letter-spacing: 0.025em;
 }
 
-.text-\[\#4A96AE\] {
+.text-\[\#2398B0\] {
   --tw-text-opacity: 1;
-  color: rgb(74 150 174 / var(--tw-text-opacity, 1));
+  color: rgb(35 152 176 / var(--tw-text-opacity, 1));
 }
 
 .text-amber-500 {
@@ -2158,11 +2116,6 @@ video {
 .text-amber-700 {
   --tw-text-opacity: 1;
   color: rgb(180 83 9 / var(--tw-text-opacity, 1));
-}
-
-.text-base {
-  --tw-text-opacity: 1;
-  color: rgb(247 251 250 / var(--tw-text-opacity, 1));
 }
 
 .text-blue-400 {
@@ -2215,11 +2168,6 @@ video {
   color: rgb(31 41 55 / var(--tw-text-opacity, 1));
 }
 
-.text-green-500 {
-  --tw-text-opacity: 1;
-  color: rgb(34 197 94 / var(--tw-text-opacity, 1));
-}
-
 .text-green-600 {
   --tw-text-opacity: 1;
   color: rgb(22 163 74 / var(--tw-text-opacity, 1));
@@ -2247,7 +2195,7 @@ video {
 
 .text-primary {
   --tw-text-opacity: 1;
-  color: rgb(74 150 174 / var(--tw-text-opacity, 1));
+  color: rgb(35 152 176 / var(--tw-text-opacity, 1));
 }
 
 .text-purple-700 {
@@ -2305,8 +2253,8 @@ video {
   text-decoration-line: line-through;
 }
 
-.accent-green-500 {
-  accent-color: #22c55e;
+.accent-primary {
+  accent-color: #2398B0;
 }
 
 .opacity-25 {
@@ -2422,6 +2370,10 @@ video {
   background-color: rgb(58 134 160 / var(--tw-bg-opacity, 1));
 }
 
+.hover\:bg-accent\/50:hover {
+  background-color: rgb(224 242 247 / 0.5);
+}
+
 .hover\:bg-amber-600:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(217 119 6 / var(--tw-bg-opacity, 1));
@@ -2447,27 +2399,18 @@ video {
   background-color: rgb(107 114 128 / var(--tw-bg-opacity, 1));
 }
 
-.hover\:bg-green-50:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(240 253 244 / var(--tw-bg-opacity, 1));
-}
-
-.hover\:bg-green-500\/10:hover {
-  background-color: rgb(34 197 94 / 0.1);
-}
-
-.hover\:bg-green-600:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(22 163 74 / var(--tw-bg-opacity, 1));
-}
-
 .hover\:bg-primary:hover {
   --tw-bg-opacity: 1;
-  background-color: rgb(74 150 174 / var(--tw-bg-opacity, 1));
+  background-color: rgb(35 152 176 / var(--tw-bg-opacity, 1));
 }
 
-.hover\:bg-primary\/90:hover {
-  background-color: rgb(74 150 174 / 0.9);
+.hover\:bg-primary-deep:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(28 122 141 / var(--tw-bg-opacity, 1));
+}
+
+.hover\:bg-primary\/10:hover {
+  background-color: rgb(35 152 176 / 0.1);
 }
 
 .hover\:bg-red-50:hover {
@@ -2497,7 +2440,7 @@ video {
 
 .hover\:text-primary:hover {
   --tw-text-opacity: 1;
-  color: rgb(74 150 174 / var(--tw-text-opacity, 1));
+  color: rgb(35 152 176 / var(--tw-text-opacity, 1));
 }
 
 .hover\:text-red-500:hover {
@@ -2524,9 +2467,9 @@ video {
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
-.focus\:border-green-400:focus {
+.focus\:border-primary:focus {
   --tw-border-opacity: 1;
-  border-color: rgb(74 222 128 / var(--tw-border-opacity, 1));
+  border-color: rgb(35 152 176 / var(--tw-border-opacity, 1));
 }
 
 .focus\:border-transparent:focus {
@@ -2544,14 +2487,13 @@ video {
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
 
-.focus\:ring-green-300:focus {
-  --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(134 239 172 / var(--tw-ring-opacity, 1));
-}
-
 .focus\:ring-primary:focus {
   --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(74 150 174 / var(--tw-ring-opacity, 1));
+  --tw-ring-color: rgb(35 152 176 / var(--tw-ring-opacity, 1));
+}
+
+.focus\:ring-primary\/40:focus {
+  --tw-ring-color: rgb(35 152 176 / 0.4);
 }
 
 .active\:scale-95:active {
@@ -2593,24 +2535,18 @@ video {
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
-.group:hover .group-hover\:bg-green-200 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(187 247 208 / var(--tw-bg-opacity, 1));
+.group:hover .group-hover\:bg-primary\/20 {
+  background-color: rgb(35 152 176 / 0.2);
 }
 
-.group:hover .group-hover\:bg-teal-200 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(153 246 228 / var(--tw-bg-opacity, 1));
-}
-
-.group:hover .group-hover\:text-\[\#4A96AE\] {
+.group:hover .group-hover\:text-\[\#2398B0\] {
   --tw-text-opacity: 1;
-  color: rgb(74 150 174 / var(--tw-text-opacity, 1));
+  color: rgb(35 152 176 / var(--tw-text-opacity, 1));
 }
 
-.group:hover .group-hover\:text-green-400 {
+.group:hover .group-hover\:text-primary {
   --tw-text-opacity: 1;
-  color: rgb(74 222 128 / var(--tw-text-opacity, 1));
+  color: rgb(35 152 176 / var(--tw-text-opacity, 1));
 }
 
 @media (min-width: 640px) {
@@ -2780,10 +2716,5 @@ video {
   .md\:text-sm {
     font-size: 0.875rem;
     line-height: 1.25rem;
-  }
-
-  .md\:text-base {
-    --tw-text-opacity: 1;
-    color: rgb(247 251 250 / var(--tw-text-opacity, 1));
   }
 }

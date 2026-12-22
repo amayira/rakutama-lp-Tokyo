@@ -48,18 +48,18 @@
         <label class="block text-sm font-medium text-gray-700 mb-2">生徒番号</label>
         <div class="flex gap-2">
           <input type="text" id="student-number" placeholder="例：A0000"
-            class="min-w-0 flex-1 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+            class="min-w-0 flex-1 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           <button type="button" id="lookup-btn"
-            class="flex-shrink-0 border-2 border-green-500 text-green-600 font-bold text-sm px-4 py-2 rounded-lg hover:bg-green-50 transition font-display flex items-center gap-2">
+            class="flex-shrink-0 border-2 border-primary text-primary font-bold text-sm px-4 py-2 rounded-lg hover:bg-accent/50 transition font-display flex items-center gap-2">
             <span id="lookup-text">検索</span>
             <i id="lookup-spinner" class="fa-solid fa-spinner fa-spin hidden text-xs"></i>
           </button>
         </div>
         <div id="lookup-error" class="hidden mt-2 text-xs text-red-600"></div>
-        <div id="student-info" class="hidden mt-3 bg-white border border-green-200 rounded-lg p-3">
+        <div id="student-info" class="hidden mt-3 bg-white border border-accent rounded-lg p-3">
           <div class="flex items-center gap-2 mb-2">
-            <i class="fa-solid fa-circle-check text-green-500 text-sm"></i>
-            <span class="text-xs font-bold text-green-600">生徒情報が見つかりました</span>
+            <i class="fa-solid fa-circle-check text-primary text-sm"></i>
+            <span class="text-xs font-bold text-primary">生徒情報が見つかりました</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="bg-gray-50 rounded-lg p-2">
@@ -78,7 +78,7 @@
 
         <div class="mb-8">
           <div class="mb-4">
-            <span class="text-xs font-black border-2 border-[#4A96AE] text-[#4A96AE] rounded-full px-4 py-1 font-display">振替受講の内容</span>
+            <span class="text-xs font-black border-2 border-[#2398B0] text-[#2398B0] rounded-full px-4 py-1 font-display">振替受講の内容</span>
           </div>
 
           <!-- 使用するチケット -->
@@ -86,7 +86,7 @@
             <label class="block text-sm font-medium text-gray-700 mb-1">使用するチケット <span class="text-red-500">*</span></label>
             <div class="relative">
               <select id="ticket-select" required disabled
-                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white disabled:bg-gray-100 disabled:text-gray-400">
+                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white disabled:bg-gray-100 disabled:text-gray-400">
                 <option value="">生徒番号を検索してください</option>
               </select>
               <i id="ticket-spinner" class="fa-solid fa-spinner fa-spin hidden absolute right-3 top-3 text-gray-400 text-xs"></i>
@@ -98,7 +98,7 @@
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">振替受講教室 <span class="text-red-500">*</span></label>
             <select id="furikae-classroom" disabled
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white disabled:bg-gray-100 disabled:text-gray-400">
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white disabled:bg-gray-100 disabled:text-gray-400">
               <option value="">チケットを選択してください</option>
               <option value="早宮校">早宮校（火・金）</option>
               <option value="氷川台校">氷川台校（月・水）</option>
@@ -123,12 +123,12 @@
             <label class="block text-sm font-medium text-gray-700 mb-1">備考 <span class="text-gray-400 text-xs font-normal">任意</span></label>
             <textarea id="notes" rows="3"
               placeholder="その他ご連絡事項があればご記入ください"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 resize-y"></textarea>
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y"></textarea>
           </div>
         </div>
 
         <button type="submit" id="submit-btn" disabled
-          class="w-full bg-green-500 hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-black text-base py-3 rounded-full shadow-md transition font-display flex items-center justify-center gap-2">
+          class="w-full bg-primary hover:bg-primary-deep disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-black text-base py-3 rounded-full shadow-md transition font-display flex items-center justify-center gap-2">
           <span id="submit-text">送信する</span>
           <i id="submit-spinner" class="fa-solid fa-spinner fa-spin hidden"></i>
         </button>
@@ -138,13 +138,13 @@
     </div>
 
     <div id="success-screen" class="hidden bg-white rounded-2xl shadow-md p-8 text-center">
-      <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-        <i class="fa-solid fa-check text-green-500 text-2xl"></i>
+      <div class="w-16 h-16 rounded-full bg-accent flex items-center justify-center mx-auto mb-4">
+        <i class="fa-solid fa-check text-primary text-2xl"></i>
       </div>
       <h2 class="text-xl font-black text-gray-800 font-display mb-3">送信が完了しました</h2>
       <p class="text-sm text-gray-500 mb-6">振替受講のご連絡を受け付けました。</p>
       <a href="index"
-        class="inline-block bg-green-500 hover:bg-green-600 text-white font-black text-sm py-2.5 px-8 rounded-full shadow-md transition font-display">
+        class="inline-block bg-primary hover:bg-primary-deep text-white font-black text-sm py-2.5 px-8 rounded-full shadow-md transition font-display">
         トップに戻る
       </a>
     </div>
@@ -155,7 +155,7 @@
     <p><a href="https://rakutama-tokyo.com/privacy.html" class="underline" target="_blank" rel="noopener">プライバシーポリシー</a>｜&copy; 2026 Alpha-Brain LLC.</p>
   </footer>
 
-  <script src="/js/form-common.js?v=20261221b"></script>
+  <script src="/js/form-common.js?v=20261222"></script>
   <script>
     // 振替取得状況ページの「この日程で予約する」から遷移した場合、生徒番号検索とチケット選択を自動化する
     const urlParams = new URLSearchParams(window.location.search);

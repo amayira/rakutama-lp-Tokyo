@@ -70,7 +70,7 @@
 | ホスティング | GitHub Pages |
 
 ### Tailwindカスタムカラー
-- `primary`: `#4A96AE`（青緑）
+- `primary`: `#2398B0`（青緑）
 - `secondary`: `#F59E0B`（黄）
 - `accent`: 淡青
 - `base`: 淡灰

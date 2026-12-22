@@ -82,18 +82,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <label class="block text-sm font-medium text-gray-700 mb-2">生徒番号</label>
         <div class="flex gap-2">
           <input type="text" id="student-number" placeholder="例：A0000"
-            class="min-w-0 flex-1 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+            class="min-w-0 flex-1 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           <button type="button" id="lookup-btn"
-            class="flex-shrink-0 border-2 border-green-500 text-green-600 font-bold text-sm px-4 py-2 rounded-lg hover:bg-green-50 transition font-display flex items-center gap-2">
+            class="flex-shrink-0 border-2 border-primary text-primary font-bold text-sm px-4 py-2 rounded-lg hover:bg-accent/50 transition font-display flex items-center gap-2">
             <span id="lookup-text">検索</span>
             <i id="lookup-spinner" class="fa-solid fa-spinner fa-spin hidden text-xs"></i>
           </button>
         </div>
         <div id="lookup-error" class="hidden mt-2 text-xs text-red-600"></div>
-        <div id="student-info" class="hidden mt-3 bg-white border border-green-200 rounded-lg p-3">
+        <div id="student-info" class="hidden mt-3 bg-white border border-accent rounded-lg p-3">
           <div class="flex items-center gap-2 mb-2">
-            <i class="fa-solid fa-circle-check text-green-500 text-sm"></i>
-            <span class="text-xs font-bold text-green-600">生徒情報が見つかりました</span>
+            <i class="fa-solid fa-circle-check text-primary text-sm"></i>
+            <span class="text-xs font-bold text-primary">生徒情報が見つかりました</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="bg-gray-50 rounded-lg p-2">
@@ -113,16 +113,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <!-- Section: 申込内容 -->
         <div class="mb-8">
           <div class="mb-4">
-            <span class="text-xs font-black border-2 border-[#4A96AE] text-[#4A96AE] rounded-full px-4 py-1 font-display">申込内容</span>
+            <span class="text-xs font-black border-2 border-[#2398B0] text-[#2398B0] rounded-full px-4 py-1 font-display">申込内容</span>
           </div>
           <p class="text-xs text-gray-400 mb-4">少なくとも1つ選択してください</p>
 
           <div class="border border-gray-200 rounded-xl divide-y divide-gray-100 bg-white">
 
             <!-- 検定受験 -->
-            <label class="flex items-start gap-3 px-4 py-4 cursor-pointer hover:bg-green-50 transition">
+            <label class="flex items-start gap-3 px-4 py-4 cursor-pointer hover:bg-accent/50 transition">
               <input type="checkbox" name="item" id="item-kentei" value="検定受験" data-price="0"
-                class="accent-green-500 w-4 h-4 flex-shrink-0 mt-0.5" />
+                class="accent-primary w-4 h-4 flex-shrink-0 mt-0.5" />
               <div class="flex-1">
                 <span class="text-sm font-bold text-gray-700">検定受験</span>
                 <p class="text-xs text-gray-400 mt-0.5">受験級は前回の続きとなります</p>
@@ -133,22 +133,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </label>
 
             <!-- 練習ソフト購入365日 -->
-            <label class="flex items-start gap-3 px-4 py-4 cursor-pointer hover:bg-green-50 transition">
+            <label class="flex items-start gap-3 px-4 py-4 cursor-pointer hover:bg-accent/50 transition">
               <input type="checkbox" name="item" id="item-365" value="練習ソフト購入365日" data-price="3300"
-                class="accent-green-500 w-4 h-4 flex-shrink-0 mt-0.5" />
+                class="accent-primary w-4 h-4 flex-shrink-0 mt-0.5" />
               <div class="flex-1 flex items-start justify-between gap-2">
                 <span class="text-sm font-bold text-gray-700">練習ソフト購入 365日</span>
-                <span class="text-sm font-bold text-green-700 flex-shrink-0">3,300円</span>
+                <span class="text-sm font-bold text-primary flex-shrink-0">3,300円</span>
               </div>
             </label>
 
             <!-- 練習ソフト購入30日 -->
-            <label class="flex items-start gap-3 px-4 py-4 cursor-pointer hover:bg-green-50 transition">
+            <label class="flex items-start gap-3 px-4 py-4 cursor-pointer hover:bg-accent/50 transition">
               <input type="checkbox" name="item" id="item-30" value="練習ソフト購入30日" data-price="330"
-                class="accent-green-500 w-4 h-4 flex-shrink-0 mt-0.5" />
+                class="accent-primary w-4 h-4 flex-shrink-0 mt-0.5" />
               <div class="flex-1 flex items-start justify-between gap-2">
                 <span class="text-sm font-bold text-gray-700">練習ソフト購入 30日</span>
-                <span class="text-sm font-bold text-green-700 flex-shrink-0">330円</span>
+                <span class="text-sm font-bold text-primary flex-shrink-0">330円</span>
               </div>
             </label>
 
@@ -157,7 +157,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
 
         <button type="submit" id="submit-btn" disabled
-          class="w-full bg-green-500 hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-black text-base py-3 rounded-full shadow-md transition font-display flex items-center justify-center gap-2">
+          class="w-full bg-primary hover:bg-primary-deep disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-black text-base py-3 rounded-full shadow-md transition font-display flex items-center justify-center gap-2">
           <span id="submit-text">送信する</span>
           <i id="submit-spinner" class="fa-solid fa-spinner fa-spin hidden"></i>
         </button>
@@ -168,13 +168,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <!-- Success Screen -->
     <div id="success-screen" class="hidden bg-white rounded-2xl shadow-md p-8 text-center">
-      <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-        <i class="fa-solid fa-check text-green-500 text-2xl"></i>
+      <div class="w-16 h-16 rounded-full bg-accent flex items-center justify-center mx-auto mb-4">
+        <i class="fa-solid fa-check text-primary text-2xl"></i>
       </div>
       <h2 class="text-xl font-black text-gray-800 font-display mb-3">送信が完了しました</h2>
       <p class="text-sm text-gray-500 mb-6">フラッシュ暗算のお申し込みを受け付けました。事務局より許可申請を行います。</p>
       <a href="index"
-        class="inline-block bg-green-500 hover:bg-green-600 text-white font-black text-sm py-2.5 px-8 rounded-full shadow-md transition font-display">
+        class="inline-block bg-primary hover:bg-primary-deep text-white font-black text-sm py-2.5 px-8 rounded-full shadow-md transition font-display">
         トップに戻る
       </a>
     </div>
@@ -185,7 +185,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <p><a href="https://rakutama-tokyo.com/privacy.html" class="underline" target="_blank" rel="noopener">プライバシーポリシー</a>｜&copy; 2026 Alpha-Brain LLC.</p>
   </footer>
 
-  <script src="/js/form-common.js?v=20261210b"></script>
+  <script src="/js/form-common.js?v=20261222"></script>
   <script>
     // 生徒番号検索（共通処理 /js/form-common.js）
     // ※旧実装は s.classroom / s.jugyoIds を直接参照していたが、/api/lookup は

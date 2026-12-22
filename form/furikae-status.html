@@ -48,18 +48,18 @@
         <label class="block text-sm font-medium text-gray-700 mb-2">生徒番号</label>
         <div class="flex gap-2">
           <input type="text" id="student-number" placeholder="例：A0000"
-            class="min-w-0 flex-1 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+            class="min-w-0 flex-1 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           <button type="button" id="lookup-btn"
-            class="flex-shrink-0 border-2 border-green-500 text-green-600 font-bold text-sm px-4 py-2 rounded-lg hover:bg-green-50 transition font-display flex items-center gap-2">
+            class="flex-shrink-0 border-2 border-primary text-primary font-bold text-sm px-4 py-2 rounded-lg hover:bg-accent/50 transition font-display flex items-center gap-2">
             <span id="lookup-text">検索</span>
             <i id="lookup-spinner" class="fa-solid fa-spinner fa-spin hidden text-xs"></i>
           </button>
         </div>
         <div id="lookup-error" class="hidden mt-2 text-xs text-red-600"></div>
-        <div id="student-info" class="hidden mt-3 bg-white border border-green-200 rounded-lg p-3">
+        <div id="student-info" class="hidden mt-3 bg-white border border-accent rounded-lg p-3">
           <div class="flex items-center gap-2 mb-2">
-            <i class="fa-solid fa-circle-check text-green-500 text-sm"></i>
-            <span class="text-xs font-bold text-green-600">生徒情報が見つかりました</span>
+            <i class="fa-solid fa-circle-check text-primary text-sm"></i>
+            <span class="text-xs font-bold text-primary">生徒情報が見つかりました</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="bg-gray-50 rounded-lg p-2">
@@ -81,7 +81,7 @@
       <!-- Status List -->
       <div id="status-section" class="hidden">
         <div class="mb-3">
-          <span class="text-xs font-black border-2 border-[#4A96AE] text-[#4A96AE] rounded-full px-4 py-1 font-display">振替取得状況</span>
+          <span class="text-xs font-black border-2 border-[#2398B0] text-[#2398B0] rounded-full px-4 py-1 font-display">振替取得状況</span>
         </div>
         <div id="status-loading" class="hidden text-center py-6 text-sm text-gray-400">
           <i class="fa-solid fa-spinner fa-spin mr-2"></i>読み込み中...
@@ -101,7 +101,7 @@
     <p><a href="https://rakutama-tokyo.com/privacy.html" class="underline" target="_blank" rel="noopener">プライバシーポリシー</a>｜&copy; 2026 Alpha-Brain LLC.</p>
   </footer>
 
-  <script src="/js/form-common.js?v=20261210b"></script>
+  <script src="/js/form-common.js?v=20261222"></script>
   <script>
     // 週2コース：メインの生徒番号（"-"より前）を返す
     function baseStudentNumber(num) {
@@ -159,7 +159,7 @@
                   <span class="text-xs text-gray-400">欠席日：${fmtDate(r['欠席日'])}</span>
                   ${r['種別'] ? `<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">${r['種別']}</span>` : ''}
                 </div>
-                <span class="text-xs font-bold px-3 py-1 rounded-full ${confirmed ? 'bg-green-100 text-green-600' : 'bg-amber-100 text-amber-600'}">
+                <span class="text-xs font-bold px-3 py-1 rounded-full ${confirmed ? 'bg-accent text-primary' : 'bg-amber-100 text-amber-600'}">
                   ${confirmed ? '受講日確定済み' : '受講日未定'}
                 </span>
               </div>
@@ -172,7 +172,7 @@
                 </button>
               ` : `
                 <div class="text-xs text-gray-400 mb-3">振替取得期限：${fmtDate(r['振替期日_始_'])}〜${fmtDate(r['振替期日_終_'])}</div>
-                <button type="button" class="reserve-btn text-xs font-bold text-white bg-green-500 hover:bg-green-600 rounded-lg px-3 py-1.5 transition">
+                <button type="button" class="reserve-btn text-xs font-bold text-white bg-primary hover:bg-primary-deep rounded-lg px-3 py-1.5 transition">
                   このチケットを使用する
                 </button>
               `}

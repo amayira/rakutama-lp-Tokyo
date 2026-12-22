@@ -62,9 +62,9 @@
         <label class="block text-sm font-medium text-gray-700 mb-2">生徒番号</label>
         <div class="flex gap-2">
           <input type="text" id="student-number" placeholder="例：A0000"
-            class="min-w-0 flex-1 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+            class="min-w-0 flex-1 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           <button type="button" id="lookup-btn"
-            class="flex-shrink-0 border-2 border-green-500 text-green-600 font-bold text-sm px-4 py-2 rounded-lg hover:bg-green-50 transition font-display flex items-center gap-2">
+            class="flex-shrink-0 border-2 border-primary text-primary font-bold text-sm px-4 py-2 rounded-lg hover:bg-accent/50 transition font-display flex items-center gap-2">
             <span id="lookup-text">検索</span>
             <i id="lookup-spinner" class="fa-solid fa-spinner fa-spin hidden text-xs"></i>
           </button>
@@ -72,10 +72,10 @@
         <div id="lookup-error" class="hidden mt-2 text-xs text-red-600"></div>
 
         <!-- Student Info Card -->
-        <div id="student-info" class="hidden mt-3 bg-white border border-green-200 rounded-lg p-3">
+        <div id="student-info" class="hidden mt-3 bg-white border border-accent rounded-lg p-3">
           <div class="flex items-center gap-2 mb-2">
-            <i class="fa-solid fa-circle-check text-green-500 text-sm"></i>
-            <span class="text-xs font-bold text-green-600">生徒情報が見つかりました</span>
+            <i class="fa-solid fa-circle-check text-primary text-sm"></i>
+            <span class="text-xs font-bold text-primary">生徒情報が見つかりました</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="bg-gray-50 rounded-lg p-2">
@@ -95,14 +95,14 @@
         <!-- Section: 受験情報 -->
         <div class="mb-8">
           <div class="mb-4">
-            <span class="text-xs font-black border-2 border-[#4A96AE] text-[#4A96AE] rounded-full px-4 py-1 font-display">受験情報</span>
+            <span class="text-xs font-black border-2 border-[#2398B0] text-[#2398B0] rounded-full px-4 py-1 font-display">受験情報</span>
           </div>
 
           <!-- 受験日 -->
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">受験日 <span class="text-red-500">*</span></label>
             <input type="date" id="exam-date" required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           </div>
 
         </div>
@@ -110,20 +110,20 @@
         <!-- Section: 受験する種目 -->
         <div class="mb-8">
           <div class="mb-4">
-            <span class="text-xs font-black border-2 border-[#4A96AE] text-[#4A96AE] rounded-full px-4 py-1 font-display">受験する種目</span>
+            <span class="text-xs font-black border-2 border-[#2398B0] text-[#2398B0] rounded-full px-4 py-1 font-display">受験する種目</span>
           </div>
           <p class="text-xs text-gray-400 mb-4">少なくとも1種目を選択してください</p>
 
           <!-- 暗算 -->
           <div class="mb-4 border border-gray-200 rounded-xl p-4">
             <label class="flex items-center gap-3 cursor-pointer mb-3">
-              <input type="checkbox" id="anzan-check" class="w-4 h-4 accent-green-500 rounded" />
+              <input type="checkbox" id="anzan-check" class="w-4 h-4 accent-primary rounded" />
               <span class="text-sm font-bold text-gray-700 font-display">暗算</span>
             </label>
             <div id="anzan-grade-field" class="hidden">
               <label class="block text-xs text-gray-500 mb-1">暗算受験級</label>
               <select id="anzan-grade"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white">
+                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
                 <option value="">選択してください</option>
                 <option>10級</option><option>9級</option><option>8級</option>
                 <option>7級</option><option>6級</option><option>5級</option>
@@ -131,9 +131,9 @@
                 <option>準2級</option><option>2級</option><option>準1級</option>
                 <option>1級</option><option>段位</option>
               </select>
-              <div id="anzan-fee" class="hidden mt-3 flex items-center justify-between bg-[#EAF6FB] rounded-lg px-3 py-2">
+              <div id="anzan-fee" class="hidden mt-3 flex items-center justify-between bg-[#E0F2F7] rounded-lg px-3 py-2">
                 <span class="text-xs text-gray-500">暗算検定費</span>
-                <span id="anzan-fee-value" class="text-sm font-black text-[#4A96AE]"></span>
+                <span id="anzan-fee-value" class="text-sm font-black text-[#2398B0]"></span>
               </div>
             </div>
           </div>
@@ -141,13 +141,13 @@
           <!-- 珠算 -->
           <div class="mb-4 border border-gray-200 rounded-xl p-4">
             <label class="flex items-center gap-3 cursor-pointer mb-3">
-              <input type="checkbox" id="shuzan-check" class="w-4 h-4 accent-green-500 rounded" />
+              <input type="checkbox" id="shuzan-check" class="w-4 h-4 accent-primary rounded" />
               <span class="text-sm font-bold text-gray-700 font-display">珠算</span>
             </label>
             <div id="shuzan-grade-field" class="hidden">
               <label class="block text-xs text-gray-500 mb-1">珠算受験級</label>
               <select id="shuzan-grade"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white">
+                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
                 <option value="">選択してください</option>
                 <option>10級</option><option>9級</option><option>8級</option>
                 <option>7級</option><option>6級</option><option>5級</option>
@@ -155,33 +155,33 @@
                 <option>2級</option>
                 <option>1級</option><option>段位</option>
               </select>
-              <div id="shuzan-fee" class="hidden mt-3 flex items-center justify-between bg-[#EAF6FB] rounded-lg px-3 py-2">
+              <div id="shuzan-fee" class="hidden mt-3 flex items-center justify-between bg-[#E0F2F7] rounded-lg px-3 py-2">
                 <span class="text-xs text-gray-500">珠算検定費</span>
-                <span id="shuzan-fee-value" class="text-sm font-black text-[#4A96AE]"></span>
+                <span id="shuzan-fee-value" class="text-sm font-black text-[#2398B0]"></span>
               </div>
             </div>
           </div>
 
           <!-- Fee total -->
-          <div id="fee-total-box" class="hidden border-2 border-[#4A96AE] rounded-xl px-4 py-3 flex items-center justify-between">
+          <div id="fee-total-box" class="hidden border-2 border-[#2398B0] rounded-xl px-4 py-3 flex items-center justify-between">
             <span class="text-sm font-bold text-gray-700 font-display">検定費 合計</span>
-            <span id="fee-total-value" class="text-xl font-black text-[#4A96AE]"></span>
+            <span id="fee-total-value" class="text-xl font-black text-[#2398B0]"></span>
           </div>
         </div>
 
         <!-- Section: 備考 -->
         <div class="mb-8">
           <div class="mb-4">
-            <span class="text-xs font-black border-2 border-[#4A96AE] text-[#4A96AE] rounded-full px-4 py-1 font-display">備考</span>
+            <span class="text-xs font-black border-2 border-[#2398B0] text-[#2398B0] rounded-full px-4 py-1 font-display">備考</span>
           </div>
           <label class="block text-sm font-medium text-gray-700 mb-1">ご確認事項があればご記入ください（任意）</label>
           <textarea id="biko" rows="3" placeholder="例：登録している生年月日に不安がある場合はこちらにご記入ください"
-            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400"></textarea>
+            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"></textarea>
         </div>
 
         <!-- Submit Button -->
         <button type="submit" id="submit-btn" disabled
-          class="w-full bg-green-500 hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-black text-base py-3 rounded-full shadow-md transition font-display flex items-center justify-center gap-2">
+          class="w-full bg-primary hover:bg-primary-deep disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-black text-base py-3 rounded-full shadow-md transition font-display flex items-center justify-center gap-2">
           <span id="submit-text">送信する</span>
           <i id="submit-spinner" class="fa-solid fa-spinner fa-spin hidden"></i>
         </button>
@@ -192,13 +192,13 @@
 
     <!-- Success Screen -->
     <div id="success-screen" class="hidden bg-white rounded-2xl shadow-md p-8 text-center">
-      <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-        <i class="fa-solid fa-check text-green-500 text-2xl"></i>
+      <div class="w-16 h-16 rounded-full bg-accent flex items-center justify-center mx-auto mb-4">
+        <i class="fa-solid fa-check text-primary text-2xl"></i>
       </div>
       <h2 class="text-xl font-black text-gray-800 font-display mb-3">送信が完了しました</h2>
       <p class="text-sm text-gray-500 mb-6">検定のお申し込みを受け付けました。</p>
       <a href="index"
-        class="inline-block bg-green-500 hover:bg-green-600 text-white font-black text-sm py-2.5 px-8 rounded-full shadow-md transition font-display">
+        class="inline-block bg-primary hover:bg-primary-deep text-white font-black text-sm py-2.5 px-8 rounded-full shadow-md transition font-display">
         トップに戻る
       </a>
     </div>
@@ -211,7 +211,7 @@
       <h2 class="text-xl font-black text-gray-800 font-display mb-3">現在、検定の受付期間外です</h2>
       <p class="text-sm text-gray-500 mb-6">次回の検定案内は公式LINE・教室にてお知らせします。</p>
       <a href="index"
-        class="inline-block bg-green-500 hover:bg-green-600 text-white font-black text-sm py-2.5 px-8 rounded-full shadow-md transition font-display">
+        class="inline-block bg-primary hover:bg-primary-deep text-white font-black text-sm py-2.5 px-8 rounded-full shadow-md transition font-display">
         トップに戻る
       </a>
     </div>
@@ -222,7 +222,7 @@
     <p><a href="https://rakutama-tokyo.com/privacy.html" class="underline" target="_blank" rel="noopener">プライバシーポリシー</a>｜&copy; 2026 Alpha-Brain LLC.</p>
   </footer>
 
-  <script src="/js/form-common.js?v=20261210b"></script>
+  <script src="/js/form-common.js?v=20261222"></script>
   <script>
     // 検定 申込受付期間（次の検定が決まったら1行追加。開始/終了はJSTのローカル日時として評価）
     const KENTEI_APPLY_WINDOWS = [

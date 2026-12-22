@@ -71,12 +71,12 @@ fbq('track','PageView');
 <link rel="preload" as="image" href="/Pictures/fv.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{--primary:#4A96AE;--primary-d:#2f7891;--secondary:#F59E0B;--secondary-d:#B45309;--cream:#FFF9E6;--accent:#E0F2F7;--green:#22C55E;--ink:#374151;--pink:var(--primary);--pink-d:var(--primary-d);--yellow:var(--secondary);--sky:var(--primary);--teal:var(--primary);--teal-d:var(--primary-d);--blush:var(--accent)}
+:root{--primary:#2398B0;--primary-d:#1C7A8D;--secondary:#F59E0B;--secondary-d:#B45309;--cream:#FFF9E6;--accent:#E0F2F7;--green:#22C55E;--ink:#374151;--pink:var(--primary);--pink-d:var(--primary-d);--yellow:var(--secondary);--sky:var(--primary);--teal:var(--primary);--teal-d:var(--primary-d);--blush:var(--accent)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:"M PLUS Rounded 1c",-apple-system,"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:var(--ink);background:#fff;line-height:1.7;padding-bottom:84px}
+body{font-family:"Noto Sans JP",-apple-system,"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:var(--ink);background:#fff;line-height:1.7;padding-bottom:84px}
 img{max-width:100%;height:auto;display:block}
 .wrap{max-width:480px;margin:0 auto;overflow:hidden}
 .hidden{display:none!important}

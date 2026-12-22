@@ -23,9 +23,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         html { scroll-behavior: smooth; }
         body { font-family: 'Noto Sans JP', sans-serif; color: #374151; background-color: #fff; }
         .text-display { font-family: 'Zen Kaku Gothic New', sans-serif; }
-        .section-label { font-family: 'Inter', sans-serif; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: #4A96AE; font-weight: 700; }
+        .section-label { font-family: 'Inter', sans-serif; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: #2398B0; font-weight: 700; }
         .nav-link { position: relative; padding-bottom: 2px; }
-        .nav-link::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: #4A96AE; transition: width 0.2s; }
+        .nav-link::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: #2398B0; transition: width 0.2s; }
         .nav-link:hover::after { width: 100%; }
         .btn-shine { position: relative; overflow: hidden; }
         .btn-shine::after { content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent); animation: shine 2.5s infinite; }
@@ -61,7 +61,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <a href="/form/" target="_blank" class="nav-link hover:text-primary transition">各種フォーム</a>
         </nav>
         <div class="flex items-center gap-3">
-            <a href="trial" class="hidden sm:inline-flex items-center gap-2 border border-primary text-primary hover:bg-primary hover:text-white text-sm font-bold px-4 py-2 rounded-full transition">
+            <a href="trial" class="hidden sm:inline-flex items-center gap-2 bg-secondary hover:bg-amber-600 text-white text-sm font-black px-4 py-2 rounded-full transition">
                 無料体験を申し込む
             </a>
             <button id="menuBtn" class="md:hidden text-gray-600 text-xl w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-bars"></i></button>
@@ -129,7 +129,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700 mb-1">希望教室 <span class="text-red-500">*</span></label>
                         <select id="classroom" required
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white">
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
                             <option value="">選択してください</option>
                             <option>早宮校</option>
                             <option>氷川台校</option>
@@ -158,14 +158,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                                     <div>
                                         <label for="pref1-date" class="block text-xs text-gray-500 mb-1">日付</label>
                                         <select id="pref1-date" required
-                                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white">
+                                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
                                             <option value="">選択してください</option>
                                         </select>
                                     </div>
                                     <div>
                                         <label for="pref1-time" class="block text-xs text-gray-500 mb-1">時間</label>
                                         <select id="pref1-time" required
-                                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white">
+                                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
                                             <option value="">選択してください</option>
                                         </select>
                                     </div>
@@ -177,14 +177,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                                     <div>
                                         <label for="pref2-date" class="block text-xs text-gray-500 mb-1">日付</label>
                                         <select id="pref2-date" required
-                                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white">
+                                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
                                             <option value="">選択してください</option>
                                         </select>
                                     </div>
                                     <div>
                                         <label for="pref2-time" class="block text-xs text-gray-500 mb-1">時間</label>
                                         <select id="pref2-time" required
-                                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white">
+                                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
                                             <option value="">選択してください</option>
                                         </select>
                                     </div>
@@ -206,9 +206,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <label class="block text-sm font-medium text-gray-700 mb-1">お子さまのお名前 <span class="text-red-500">*</span></label>
                         <div class="grid grid-cols-2 gap-3">
                             <input type="text" id="family-name" placeholder="氏（姓）" required
-                                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
                             <input type="text" id="given-name" placeholder="名（名）" required
-                                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
                         </div>
                     </div>
 
@@ -216,14 +216,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700 mb-1">フリガナ</label>
                         <input type="text" id="furigana" placeholder="カタカナでご入力ください"
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
                     </div>
 
                     <!-- 学年 -->
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700 mb-1">学年</label>
                         <select id="grade"
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white">
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
                             <option value="">選択してください</option>
                             <option>年少</option>
                             <option>年中</option>
@@ -246,11 +246,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <label class="block text-sm font-medium text-gray-700 mb-2">そろばん経験</label>
                         <div class="flex gap-6">
                             <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="radio" name="experience" value="なし" checked class="accent-green-500" />
+                                <input type="radio" name="experience" value="なし" checked class="accent-primary" />
                                 <span class="text-sm">なし</span>
                             </label>
                             <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="radio" name="experience" value="あり" class="accent-green-500" />
+                                <input type="radio" name="experience" value="あり" class="accent-primary" />
                                 <span class="text-sm">あり</span>
                             </label>
                         </div>
@@ -260,7 +260,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <div id="level-field" class="mb-4 hidden">
                         <label class="block text-sm font-medium text-gray-700 mb-1">級・段 <span class="text-red-500">*</span></label>
                         <input type="text" id="level" placeholder="例：8級"
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
                     </div>
                 </div>
 
@@ -273,19 +273,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700 mb-1">メールアドレス <span class="text-red-500">*</span></label>
                         <input type="email" id="email" placeholder="例：example@email.com" required
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
                     </div>
 
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700 mb-1">電話番号 <span class="text-gray-400 text-xs font-normal">任意</span></label>
                         <input type="tel" id="tel" placeholder="例：090-1234-5678"
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
                     </div>
 
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700 mb-1">住所 <span class="text-gray-400 text-xs font-normal">任意</span></label>
                         <input type="text" id="address" placeholder="例：東京都練馬区早宮1-1-1"
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
                     </div>
                 </div>
 
@@ -298,14 +298,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700 mb-1">紹介者 <span class="text-gray-400 text-xs font-normal">任意</span></label>
                         <input type="text" id="referrer" placeholder="ご紹介者がいる場合はお名前をご入力ください"
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
                     </div>
 
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700 mb-1">備考 <span class="text-gray-400 text-xs font-normal">任意</span></label>
                         <textarea id="notes" rows="3"
                             placeholder="ご質問・その他お気軽にどうぞ"
-                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 resize-y"></textarea>
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y"></textarea>
                     </div>
                 </div>
 
@@ -327,8 +327,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
         <!-- Success Screen -->
         <div id="success-screen" class="hidden bg-white rounded-2xl shadow-md p-8 text-center">
-            <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                <i class="fa-solid fa-check text-green-500 text-2xl"></i>
+            <div class="w-16 h-16 rounded-full bg-accent flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-check text-primary text-2xl"></i>
             </div>
             <h2 class="text-xl font-black text-gray-800 text-display mb-3">送信が完了しました</h2>
             <p class="text-sm text-gray-500 mb-6">体験授業のお申し込みを受け付けました。担当者よりご連絡いたします。</p>
@@ -427,7 +427,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="max-w-6xl mx-auto px-5">
         <div class="flex flex-col md:flex-row justify-between gap-10 mb-10">
             <div class="max-w-xs">
-                <img src="Pictures/title.png" alt="楽珠そろばん教室" class="h-8 w-auto object-contain mb-4 opacity-90">
+                <img src="Pictures/title.png" alt="楽珠そろばん教室" class="h-11 w-auto object-contain mb-4 bg-white rounded-lg px-3 py-1.5">
                 <p class="text-sm leading-relaxed">東京・練馬区を中心に展開するそろばん教室です。</p>
                 <p class="text-xs mt-2 opacity-60">楽珠そろばん（FC加盟校）</p>
                 <p class="text-xs mt-1 opacity-60">運営：アルファーブレイン合同会社</p>
@@ -475,7 +475,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </footer>
 
 <script>window.ENABLE_UNLOAD_GUARD = true;</script>
-<script src="/js/form-common.js?v=20261210b"></script>
+<script src="/js/form-common.js?v=20261222"></script>
 <script src="/js/trial-schedule.js?v=20261210b"></script>
 <script>
     document.getElementById('menuBtn').addEventListener('click', () => {

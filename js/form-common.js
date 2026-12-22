@@ -420,7 +420,7 @@ async function loadFurikaeSlotPicker({ containerId, classroom, from = '', to = '
       if (!full) {
         btn.addEventListener('click', () => {
           chips.forEach(c => { if (!c.disabled) c.style.cssText = base + 'background:#fff;color:#374151;border-color:#9ca3af;cursor:pointer;'; });
-          btn.style.cssText = base + 'background:#22c55e;color:#fff;border-color:#22c55e;cursor:pointer;font-weight:700;';
+          btn.style.cssText = base + 'background:#2398B0;color:#fff;border-color:#2398B0;cursor:pointer;font-weight:700;';
           st.selected = { date: s.date, time: s.time };
           if (onChange) onChange(st.selected);
         });

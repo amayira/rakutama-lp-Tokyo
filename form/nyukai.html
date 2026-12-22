@@ -51,7 +51,7 @@
         <!-- Section: お子様の情報 -->
         <div class="mb-8">
           <div class="mb-4">
-            <span class="text-xs font-black border-2 border-[#4A96AE] text-[#4A96AE] rounded-full px-4 py-1 font-display">お子様の情報</span>
+            <span class="text-xs font-black border-2 border-[#2398B0] text-[#2398B0] rounded-full px-4 py-1 font-display">お子様の情報</span>
           </div>
 
           <!-- 氏名 -->
@@ -60,11 +60,11 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <input type="text" id="family-name" placeholder="氏（姓）" required
-                  class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                  class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
               </div>
               <div>
                 <input type="text" id="given-name" placeholder="名（名）" required
-                  class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                  class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
               </div>
             </div>
           </div>
@@ -73,21 +73,21 @@
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">フリガナ <span class="text-red-500">*</span></label>
             <input type="text" id="furigana" placeholder="カタカナでご入力ください" required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           </div>
 
           <!-- 生年月日 -->
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">生年月日 <span class="text-red-500">*</span></label>
             <input type="date" id="birthdate" required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           </div>
 
           <!-- 学年 -->
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">学年 <span class="text-red-500">*</span></label>
             <select id="grade" required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white">
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
               <option value="">選択してください</option>
               <option>年少</option>
               <option>年中</option>
@@ -110,11 +110,11 @@
             <label class="block text-sm font-medium text-gray-700 mb-2">そろばん経験</label>
             <div class="flex gap-6">
               <label class="flex items-center gap-2 cursor-pointer">
-                <input type="radio" name="experience" value="なし" checked class="accent-green-500" />
+                <input type="radio" name="experience" value="なし" checked class="accent-primary" />
                 <span class="text-sm">なし</span>
               </label>
               <label class="flex items-center gap-2 cursor-pointer">
-                <input type="radio" name="experience" value="あり" class="accent-green-500" />
+                <input type="radio" name="experience" value="あり" class="accent-primary" />
                 <span class="text-sm">あり</span>
               </label>
             </div>
@@ -124,14 +124,14 @@
           <div id="level-field" class="mb-4 hidden">
             <label class="block text-sm font-medium text-gray-700 mb-1">級・段 <span class="text-red-500">*</span></label>
             <input type="text" id="level" placeholder="例：8級"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           </div>
         </div>
 
         <!-- Section: 保護者・連絡先 -->
         <div class="mb-8">
           <div class="mb-4">
-            <span class="text-xs font-black border-2 border-[#4A96AE] text-[#4A96AE] rounded-full px-4 py-1 font-display">保護者・連絡先</span>
+            <span class="text-xs font-black border-2 border-[#2398B0] text-[#2398B0] rounded-full px-4 py-1 font-display">保護者・連絡先</span>
           </div>
 
           <!-- 保護者氏名 -->
@@ -139,9 +139,9 @@
             <label class="block text-sm font-medium text-gray-700 mb-1">保護者のお名前 <span class="text-red-500">*</span></label>
             <div class="grid grid-cols-2 gap-3">
               <input type="text" id="parent-family-name" placeholder="氏（姓）" required
-                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
               <input type="text" id="parent-given-name" placeholder="名（名）" required
-                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
             </div>
           </div>
 
@@ -149,42 +149,42 @@
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">電話番号 <span class="text-red-500">*</span></label>
             <input type="tel" id="tel" placeholder="例：090-1234-5678" required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           </div>
 
           <!-- メールアドレス -->
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">メールアドレス <span class="text-red-500">*</span></label>
             <input type="email" id="email" placeholder="例：example@email.com" required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           </div>
 
           <!-- 郵便番号 -->
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">郵便番号 <span class="text-red-500">*</span></label>
             <input type="text" id="postal-code" placeholder="例：176-0001" required maxlength="8"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           </div>
 
           <!-- 住所 -->
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">住所 <span class="text-red-500">*</span></label>
             <input type="text" id="address" placeholder="例：東京都練馬区早宮1-1-1" required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           </div>
         </div>
 
         <!-- Section: 入会希望 -->
         <div class="mb-8">
           <div class="mb-4">
-            <span class="text-xs font-black border-2 border-[#4A96AE] text-[#4A96AE] rounded-full px-4 py-1 font-display">入会希望</span>
+            <span class="text-xs font-black border-2 border-[#2398B0] text-[#2398B0] rounded-full px-4 py-1 font-display">入会希望</span>
           </div>
 
           <!-- 希望教室 -->
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">希望教室 <span class="text-red-500">*</span></label>
             <select id="classroom" required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white">
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
               <option value="">選択してください</option>
               <option>早宮校</option>
               <option>中村校</option>
@@ -198,7 +198,7 @@
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">希望入会日 <span class="text-red-500">*</span></label>
             <input type="date" id="first-lesson-date" required
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
             <p id="first-lesson-date-warning" class="hidden text-xs text-red-500 mt-1"></p>
           </div>
 
@@ -206,7 +206,7 @@
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">紹介者 <span class="text-gray-400 text-xs font-normal">任意</span></label>
             <input type="text" id="coupon-code" placeholder="ご紹介者がいる場合はお名前をご入力ください"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
           </div>
 
           <!-- 備考 -->
@@ -214,14 +214,14 @@
             <label class="block text-sm font-medium text-gray-700 mb-1">備考 <span class="text-gray-400 text-xs font-normal">任意</span></label>
             <textarea id="notes" rows="3"
               placeholder="ご質問・その他お気軽にどうぞ（例：週2回、別の教室にも通いたいなど）"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 resize-y"></textarea>
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y"></textarea>
           </div>
         </div>
 
         <!-- Section: クラス・月謝 -->
         <div class="mb-8">
           <div class="mb-4">
-            <span class="text-xs font-black border-2 border-[#4A96AE] text-[#4A96AE] rounded-full px-4 py-1 font-display">クラス・月謝</span>
+            <span class="text-xs font-black border-2 border-[#2398B0] text-[#2398B0] rounded-full px-4 py-1 font-display">クラス・月謝</span>
           </div>
 
           <!-- 希望クラス -->
@@ -242,7 +242,7 @@
             <label class="block text-sm font-medium text-gray-700 mb-1">月謝コース <span class="text-red-500">*</span><span class="text-gray-400 text-xs font-normal ml-1">（週何コマ受けるかによって異なります）</span></label>
             <div class="relative">
               <select id="gakuhi-select"
-                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-300 focus:border-green-400 bg-white">
+                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
                 <option value="">月謝コースを選択してください</option>
               </select>
               <span id="gakuhi-spinner" class="hidden ml-2 absolute right-8 top-3 text-gray-400 text-xs">
@@ -256,10 +256,10 @@
         <!-- Section: そろばん購入 -->
         <div class="mb-8">
           <div class="mb-4">
-            <span class="text-xs font-black border-2 border-[#4A96AE] text-[#4A96AE] rounded-full px-4 py-1 font-display">そろばん購入</span>
+            <span class="text-xs font-black border-2 border-[#2398B0] text-[#2398B0] rounded-full px-4 py-1 font-display">そろばん購入</span>
           </div>
           <p class="text-xs text-gray-400 mb-2">ご希望の方はお選びください（任意・複数選択可）</p>
-          <a href="https://www.instagram.com/reels/DYZiTfGjtq0/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs text-[#4A96AE] font-medium mb-3 hover:underline">
+          <a href="https://www.instagram.com/reels/DYZiTfGjtq0/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs text-[#2398B0] font-medium mb-3 hover:underline">
             <i class="fa-brands fa-instagram"></i>
             <span>そろばんの説明動画を見る</span>
             <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
@@ -275,12 +275,12 @@
                   <p class="text-xs text-gray-400 mt-0.5">ワンタッチ23桁 / 送料実費</p>
                 </div>
               </div>
-              <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-green-50 transition border-b border-gray-100">
-                <input type="checkbox" name="soroban" value="【播州そろばん】ワンタッチ23桁そろばん（カバ）13,200円[送料実費]" class="accent-green-500 w-4 h-4 flex-shrink-0 mt-0.5" />
+              <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-accent/50 transition border-b border-gray-100">
+                <input type="checkbox" name="soroban" value="【播州そろばん】ワンタッチ23桁そろばん（カバ）13,200円[送料実費]" class="accent-primary w-4 h-4 flex-shrink-0 mt-0.5" />
                 <span class="text-sm text-gray-700">ワンタッチ23桁そろばん（カバ）<span class="font-medium ml-2">13,200円</span></span>
               </label>
-              <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-green-50 transition">
-                <input type="checkbox" name="soroban" value="【播州そろばん】ワンタッチ23桁そろばん（ツゲ）14,300円[送料実費]" class="accent-green-500 w-4 h-4 flex-shrink-0 mt-0.5" />
+              <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-accent/50 transition">
+                <input type="checkbox" name="soroban" value="【播州そろばん】ワンタッチ23桁そろばん（ツゲ）14,300円[送料実費]" class="accent-primary w-4 h-4 flex-shrink-0 mt-0.5" />
                 <span class="text-sm text-gray-700">ワンタッチ23桁そろばん（ツゲ）<span class="font-medium ml-2">14,300円</span></span>
               </label>
             </div>
@@ -296,7 +296,7 @@
                 </div>
               </div>
               <label class="flex items-start gap-3 px-4 py-3 cursor-not-allowed">
-                <input type="checkbox" name="soroban" value="【ソロマットそろばん購入】ワンタッチ23桁そろばん（カバ）8,800円[送料実費]" class="accent-green-500 w-4 h-4 flex-shrink-0 mt-0.5" disabled />
+                <input type="checkbox" name="soroban" value="【ソロマットそろばん購入】ワンタッチ23桁そろばん（カバ）8,800円[送料実費]" class="accent-primary w-4 h-4 flex-shrink-0 mt-0.5" disabled />
                 <span class="text-sm text-gray-400 line-through">ワンタッチ23桁そろばん（カバ）<span class="font-medium ml-2">8,800円</span></span>
               </label>
             </div>
@@ -310,20 +310,20 @@
                   <p class="text-xs text-gray-400 mt-0.5">カラー20桁 / 各3,850円 / 送料660円</p>
                 </div>
               </div>
-              <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-green-50 transition border-b border-gray-100">
-                <input type="checkbox" name="soroban" value="【COLLETE】カラー20桁そろばん（ブルー）3,850円[送料660円]" class="accent-green-500 w-4 h-4 flex-shrink-0 mt-0.5" />
+              <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-accent/50 transition border-b border-gray-100">
+                <input type="checkbox" name="soroban" value="【COLLETE】カラー20桁そろばん（ブルー）3,850円[送料660円]" class="accent-primary w-4 h-4 flex-shrink-0 mt-0.5" />
                 <span class="text-sm text-gray-700">カラー20桁そろばん（ブルー）<span class="font-medium ml-2">3,850円</span></span>
               </label>
-              <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-green-50 transition border-b border-gray-100">
-                <input type="checkbox" name="soroban" value="【COLLETE】カラー20桁そろばん（グリーン）3,850円[送料660円]" class="accent-green-500 w-4 h-4 flex-shrink-0 mt-0.5" />
+              <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-accent/50 transition border-b border-gray-100">
+                <input type="checkbox" name="soroban" value="【COLLETE】カラー20桁そろばん（グリーン）3,850円[送料660円]" class="accent-primary w-4 h-4 flex-shrink-0 mt-0.5" />
                 <span class="text-sm text-gray-700">カラー20桁そろばん（グリーン）<span class="font-medium ml-2">3,850円</span></span>
               </label>
-              <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-green-50 transition border-b border-gray-100">
-                <input type="checkbox" name="soroban" value="【COLLETE】カラー20桁そろばん（ピンク）3,850円[送料660円]" class="accent-green-500 w-4 h-4 flex-shrink-0 mt-0.5" />
+              <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-accent/50 transition border-b border-gray-100">
+                <input type="checkbox" name="soroban" value="【COLLETE】カラー20桁そろばん（ピンク）3,850円[送料660円]" class="accent-primary w-4 h-4 flex-shrink-0 mt-0.5" />
                 <span class="text-sm text-gray-700">カラー20桁そろばん（ピンク）<span class="font-medium ml-2">3,850円</span></span>
               </label>
-              <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-green-50 transition">
-                <input type="checkbox" name="soroban" value="【COLLETE】カラー20桁そろばん（グレー）3,850円[送料660円]" class="accent-green-500 w-4 h-4 flex-shrink-0 mt-0.5" />
+              <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-accent/50 transition">
+                <input type="checkbox" name="soroban" value="【COLLETE】カラー20桁そろばん（グレー）3,850円[送料660円]" class="accent-primary w-4 h-4 flex-shrink-0 mt-0.5" />
                 <span class="text-sm text-gray-700">カラー20桁そろばん（グレー）<span class="font-medium ml-2">3,850円</span></span>
               </label>
             </div>
@@ -336,7 +336,7 @@
 
         <!-- Submit Button -->
         <button type="submit" id="submit-btn"
-          class="w-full bg-green-500 hover:bg-green-600 text-white font-black text-base py-3 rounded-full shadow-md transition font-display flex items-center justify-center gap-2">
+          class="w-full bg-secondary hover:bg-amber-600 text-white font-black text-base py-3 rounded-full shadow-md transition font-display flex items-center justify-center gap-2">
           <span id="submit-text">入会規約に同意して申し込む</span>
           <i id="submit-spinner" class="fa-solid fa-spinner fa-spin hidden"></i>
         </button>
@@ -348,14 +348,14 @@
 
     <!-- Success Screen -->
     <div id="success-screen" class="hidden bg-white rounded-2xl shadow-md p-8 text-center">
-      <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-        <i class="fa-solid fa-check text-green-500 text-2xl"></i>
+      <div class="w-16 h-16 rounded-full bg-accent flex items-center justify-center mx-auto mb-4">
+        <i class="fa-solid fa-check text-primary text-2xl"></i>
       </div>
       <h2 class="text-xl font-black text-gray-800 font-display mb-3">送信が完了しました</h2>
       <p class="text-sm text-gray-500 mb-6">入会のお申し込みを受け付けました。担当者よりご連絡いたします。</p>
 
       <!-- LINE本登録案内 -->
-      <div class="bg-green-50 border border-green-200 rounded-xl p-5 mb-6 text-left">
+      <div class="bg-accent/50 border border-accent rounded-xl p-5 mb-6 text-left">
         <p class="text-sm font-black text-gray-800 font-display mb-3">■ 公式LINEへの本登録をお済みでない方へ</p>
         <p class="text-sm text-gray-600 mb-3">下記より本登録をお願いいたします。</p>
         <a href="https://lin.ee/toOQ5Fs" target="_blank" rel="noopener noreferrer"
@@ -372,7 +372,7 @@
       </div>
 
       <a href="index"
-        class="inline-block bg-green-500 hover:bg-green-600 text-white font-black text-sm py-2.5 px-8 rounded-full shadow-md transition font-display">
+        class="inline-block bg-primary hover:bg-primary-deep text-white font-black text-sm py-2.5 px-8 rounded-full shadow-md transition font-display">
         トップに戻る
       </a>
     </div>
@@ -389,7 +389,7 @@
     <p><a href="https://rakutama-tokyo.com/privacy.html" class="underline" target="_blank" rel="noopener">プライバシーポリシー</a>｜&copy; 2026 Alpha-Brain LLC.</p>
   </footer>
 
-  <script src="/js/form-common.js?v=20261210b"></script>
+  <script src="/js/form-common.js?v=20261222"></script>
   <script>
     // ── Lightbox ────────────────────────────────────────────────────────────
     function openLightbox(img) {
@@ -508,10 +508,10 @@
         } else {
           data.classes.forEach((cls, i) => {
             const label = document.createElement('label');
-            label.className = 'flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-green-50 transition';
+            label.className = 'flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-accent/50 transition';
             label.innerHTML = `
               <input type="checkbox" name="jugyo" value="${cls.id}" data-name="${cls.name}"
-                class="accent-green-500 w-4 h-4 flex-shrink-0" />
+                class="accent-primary w-4 h-4 flex-shrink-0" />
               <span class="text-sm text-gray-700">${cls.name}</span>`;
             jugyoCheckboxes.appendChild(label);
           });

@@ -1,11 +1,11 @@
 ---
 version: alpha
 name: Rakutama-soroban-design
-description: 練馬の子ども向けそろばん教室LPのデザインシステム。厚みのあるポップな立体感（下方向ハードシャドウの押し込みボタン、白フチの丸写真、吹き出しラベル）と、SVGの波で有機的につながる色帯セクションが軸。青緑(#4A96AE)を主役に、黄(#F59E0B)をCTA・強調に効かせる二色構成。Zen Kaku Gothic New の極太(900)見出しで親しみと元気さを出す。Apple的な引き算ではなく「明るく・賑やか・触れそう」を狙う足し算のデザイン。
+description: 練馬の子ども向けそろばん教室LPのデザインシステム。厚みのあるポップな立体感（下方向ハードシャドウの押し込みボタン、白フチの丸写真、吹き出しラベル）と、SVGの波で有機的につながる色帯セクションが軸。青緑(#2398B0)を主役に、黄(#F59E0B)をCTA・強調に効かせる二色構成。Zen Kaku Gothic New の極太(900)見出しで親しみと元気さを出す。Apple的な引き算ではなく「明るく・賑やか・触れそう」を狙う足し算のデザイン。
 
 colors:
-  primary: "#4A96AE"
-  primary-deep: "#2C7A94"
+  primary: "#2398B0"
+  primary-deep: "#1C7A8D"
   secondary: "#F59E0B"
   secondary-shadow: "#B45309"
   secondary-strong: "#F5C800"
@@ -24,7 +24,7 @@ colors:
   surface-amber-100: "#FEF3C7"
   surface-amber-200: "#FDE68A"
   surface-sky: "#dff0f5"
-  surface-teal: "#4A96AE"
+  surface-teal: "#2398B0"
   surface-ink: "#1F2937"
 
 typography:
@@ -102,12 +102,12 @@ spacing:
   container-x: 20px
 
 shadow:
-  soft: "0 4px 20px -2px rgba(74, 150, 174, 0.15)"
+  soft: "0 4px 20px -2px rgba(35, 152, 176, 0.15)"
   photo: "0 4px 16px rgba(0, 0, 0, 0.13)"
   pop-button: "0 5px 0 rgba(0, 0, 0, 0.18)"
   pop-button-press: "0 2px 0 rgba(0, 0, 0, 0.18)"
   pop-badge: "0 4px 0 rgba(0, 0, 0, 0.18)"
-  card-hover: "0 10px 28px rgba(74, 150, 174, 0.18)"
+  card-hover: "0 10px 28px rgba(35, 152, 176, 0.18)"
 
 components:
   button-yellow:
@@ -202,6 +202,9 @@ components:
     note: "隣接する2セクションの境目を波1枚で埋める。白の波を2枚重ねない"
 ---
 
+> **正はデザインシステム**：https://claude.ai/artifact/RfWus95A2wTfNX9qR4XcEF （2026-12-22〜）。色・言葉づかいが食い違う時はそちらに従う。このファイルはWebの実装メモ。
+> 緑はLINEボタンだけ。申込の送信はオレンジ、それ以外の送信と入力中の枠は青。
+
 ## Overview
 
 楽珠そろばん教室LPは、**厚みのある立体感とやわらかい有機的な形**で「明るく・親しみやすく・元気」を伝える、子ども＆保護者向けのデザイン。Appleが引き算（余白・単一アクセント・影ゼロ）で高級感を出すのとは真逆で、楽珠は**足し算**でにぎやかさと安心感を出す。
@@ -225,8 +228,8 @@ components:
 ## Colors
 
 ### ブランド & アクセント
-- **青緑 / Primary**（`{colors.primary}` — #4A96AE）：主役。ロゴ・見出し文字・枠線・ナビ下線・波の色。落ち着いたが親しみのあるトーン。
-- **ディープ青緑**（`{colors.primary-deep}` — 目安 #2C7A94）：primary 上の押下・濃淡が要る箇所の参考値（tailwind の primary からの手動シェード）。
+- **青緑 / Primary**（`{colors.primary}` — #2398B0）：主役。ロゴ・見出し文字・枠線・ナビ下線・波の色。落ち着いたが親しみのあるトーン。
+- **ディープ青緑**（`{colors.primary-deep}` — 目安 #1C7A8D）：primary 上の押下・濃淡が要る箇所の参考値（tailwind の primary からの手動シェード）。
 - **黄 / Secondary**（`{colors.secondary}` — #F59E0B）：CTAボタン・キャンペーンバッジ・バッジアイコン・強調ラベル。「押してほしい・目立たせたい」の合図。
 - **黄シャドウ**（`{colors.secondary-shadow}` — #B45309）：イエローボタンのハードシャドウ／クリーム地の上の濃い黄文字。
 - **濃い黄 / Strong**（`{colors.secondary-strong}` — #F5C800）：矢印バナー（`{component.arrow-banner}`）の面。彩度を上げてキーメッセージを張る。
@@ -237,7 +240,7 @@ components:
 - **淡灰 / Base**（`{colors.base}` — #F7FBFA）／**淡青 / Accent**（`{colors.accent}` — #E0F2F7）：白に近い休符。カード枠（accent）や薄い地に。
 - **クリーム**（`{colors.surface-cream}` — #FFF9E6 ／ 近縁 `#FFFBEB` `{colors.surface-amber-100}` #FEF3C7 `{colors.surface-amber-200}` #FDE68A）：黄系のやわらかいセクション地。温かさ担当。
 - **水色**（`{colors.surface-sky}` — #dff0f5）：涼しげな淡水色セクション。
-- **青緑ベタ**（`{colors.surface-teal}` — #4A96AE）：primary をそのまま全面に敷く強いセクション（非認知能力・CTA帯）。上のテキストは白。
+- **青緑ベタ**（`{colors.surface-teal}` — #2398B0）：primary をそのまま全面に敷く強いセクション（非認知能力・CTA帯）。上のテキストは白。
 - **濃紺グレー**（`{colors.surface-ink}` — #1F2937）：フッター等の締めの暗色。波 `fill="#1F2937"` で受ける。
 
 ### テキスト

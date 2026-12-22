@@ -9,11 +9,15 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: '#4A96AE',
+        primary: '#2398B0',
+        'primary-deep': '#1C7A8D',
         secondary: '#F59E0B',
         accent: '#E0F2F7',
-        base: '#F7FBFA',
         text: '#374151',
+      },
+      // base は背景色だけに定義する（colors に置くと text-base の文字サイズが文字色にもなる）
+      backgroundColor: {
+        base: '#F7FBFA',
       },
       fontFamily: {
         sans: ['"Noto Sans JP"', 'sans-serif'],
@@ -21,7 +25,7 @@ module.exports = {
         number: ['"Inter"', 'sans-serif'],
       },
       boxShadow: {
-        'soft': '0 4px 20px -2px rgba(74, 150, 174, 0.15)',
+        'soft': '0 4px 20px -2px rgba(35, 152, 176, 0.15)',
       }
     }
   },
