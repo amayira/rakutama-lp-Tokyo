@@ -39,6 +39,34 @@ const DOMAIN_ORG_MAP = {
   "amayira.github.io":         "アルファーブレイン",  // 開発用
 };
 
+// ─── 配置先の切り分け（東京／本部）─────────────────────────────────────────
+// 同じコードを2つのCloudflareアカウントに置く。変数 SITE で受け持ちを絞る。
+//   未設定  … 全部受け付ける（移管前の今の本番）
+//   "honbu" … 本部・FC加盟店（先方のWorker・wrangler.honbu.jsonc）
+//   "tokyo" … 東京（移管の完了後に有山側へ設定する）
+const SITES = {
+  honbu: {
+    origins: ["https://form.rakutama-soroban.com"],
+    // 講師ポータル(東京)と、終了するFC募集サイトのリード受付は持たない
+    blocked: (path) => path.startsWith("/api/staff/") || path === "/api/fc-lead",
+    requireOrigin: true,
+  },
+  tokyo: {
+    origins: ["https://rakutama-tokyo.com", "https://form.rakutama-tokyo.com", "https://amayira.github.io"],
+    blocked: (path) => path.startsWith("/api/owner/") || path === "/api/fc-lead",
+    requireOrigin: false, // 監視スクリプトは Origin なしでも呼ぶ
+  },
+};
+
+/** 受け持ち外のリクエストなら、返すステータスを返す。受け付ける時は null */
+function rejectBySite(env, origin, path) {
+  if (!env.SITE) return null;
+  const site = SITES[env.SITE];
+  if (!site) return 503; // 設定の打ち間違いで全部受け付けないようにする
+  if (origin ? !site.origins.includes(origin) : site.requireOrigin) return 403;
+  return site.blocked(path) ? 404 : null;
+}
+
 /** Originヘッダーからホスト名を抽出して組織コードを返す */
 function getOrgCode(origin) {
   try {
@@ -2848,6 +2876,9 @@ export default {
     const path = url.pathname;
 
     if (request.method !== "OPTIONS") {
+      const rejected = rejectBySite(env, origin, path);
+      if (rejected) return errorResponse("このリクエストは受け付けていません", rejected, origin);
+
       if (path === "/api/staff/auth") {
         if (await isRateLimited(env.STAFF_AUTH_LIMITER, request, "staff-auth")) return tooManyRequests(origin);
       } else if (path.startsWith("/api/owner/")) {
