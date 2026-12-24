@@ -246,7 +246,7 @@ TOKEN_GAKUHI
 | `js/trial-schedule.js` | `FALLBACK_JUGYO_BY_CLASSROOM` / `initTrialSchedule({classroomSelectId, minDateMode})`（希望日時プルダウン一式） | trial.html / LP/trial.html / form/taiken.html |
 
 - **依存順**: 各ページで `form-common.js` → `trial-schedule.js` → ページ固有スクリプトの順に読み込む。
-- **休講日を直すとき**は `js/form-common.js` の `BLOCKED_DATES` だけ直せば、体験（希望日プルダウンから除外）・欠席・振替（選ぶと赤字で止める）の全フォームに反映される。正本は年間スケジュールPDF。**今のリストは2027-03-10まで＝2027年度の年間スケジュールが出たら追加する**（2026-12-10 trial-schedule.jsから移動）
+- **休講日を直すとき**は `js/form-common.js` の `BLOCKED_DATES` だけ直せば、体験（希望日プルダウンから除外）・欠席・振替（選ぶと赤字で止める）の全フォームに反映される。正本は年間スケジュールPDF。**今のリストは2028-03-31まで（2026-12-24に2027年度分を追加）＝2028年度の年間スケジュールが出たら追加し、SCHEDULE_KNOWN_UNTILも更新する**（2026-12-10 trial-schedule.jsから移動）
 - 欠席日は生徒の受講曜日（lookupのjugyoIds先頭1文字）、振替受講日は振替教室の授業曜日（授業マスタ）でもチェックする。授業曜日が取れない時は曜日チェックを飛ばす（申込を止めないため）
 - **共通JSを変えたら、読み込みタグの `?v=` を全ページで上げる**（古いJSのキャッシュと新しいHTMLが混ざると関数未定義で送信が壊れる）
 - `minDateMode`: `'nextDay18'`（trial.html＝翌日から・18時以降は翌々日）/ `'today'`（LP/trial・taiken＝当日から）。

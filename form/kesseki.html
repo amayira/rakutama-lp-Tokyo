@@ -179,7 +179,7 @@
     <p><a href="https://rakutama-tokyo.com/privacy.html" class="underline" target="_blank" rel="noopener">プライバシーポリシー</a>｜&copy; 2026 Alpha-Brain LLC.</p>
   </footer>
 
-  <script src="/js/form-common.js?v=20261222"></script>
+  <script src="/js/form-common.js?v=20261224"></script>
   <script>
     // 振替受講教室の選択肢を教室マスタから動的取得（新規開校時の直書き漏れ対策 /js/form-common.js）
     loadClassroomOptionsWithDays('furikae-classroom');
@@ -258,7 +258,10 @@
       const chips = [];
       const base = 'font-size:13px;padding:5px 14px;border-radius:9999px;border:1px solid;';
       const idle = base + 'background:#fff;color:#374151;border-color:#9ca3af;cursor:pointer;';
-      for (let d = new Date(start); toYMD(d) <= SCHEDULE_KNOWN_UNTIL; d.setDate(d.getDate() + 1)) {
+      // 一覧は3か月先まで（休講日の登録は年度末まであるので、そのまま回すと1年分以上並ぶ）
+      const limit = new Date(start.getFullYear(), start.getMonth() + 3, start.getDate());
+      const until = [toYMD(limit), SCHEDULE_KNOWN_UNTIL].sort()[0];
+      for (let d = new Date(start); toYMD(d) <= until; d.setDate(d.getDate() + 1)) {
         const ymd = toYMD(d);
         if (BLOCKED_DATES.has(ymd)) continue;
         const todays = lessons.filter(l => l.dow === DOW[d.getDay()]);
