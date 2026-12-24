@@ -522,6 +522,7 @@
         const data = await res.json();
         if (!data.success) throw new Error(data.error);
 
+        data.records = clean(data.records);
         if (currentTab === 'seito') cachedSeitoRecords = data.records;
         if (currentTab === 'kesseki') cachedKessekiRecords = data.records;
         if (currentTab === 'furikae') cachedFurikaeRecords = data.records;
@@ -533,6 +534,11 @@
           'データの取得に失敗しました: ' + (err.message || '不明なエラー');
         showState('error');
       }
+    }
+
+    // 申込フォームの入力値などをHTMLに差し込むので、読み込んだ直後に全部の文字列を無害化する
+    function clean(records) {
+      return records.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'string' ? escapeHtml(v) : v])));
     }
 
     // ── テーブル描画 ──────────────────────────────────────────────
@@ -567,7 +573,7 @@
         tbody.innerHTML = records.map((r, i) => {
           const note = (r.備考 || '').trim();
           const rowAttrs = note
-            ? ` data-name="${escapeHtml(`${r.氏 || ''} ${r.名 || ''}`.trim())}" data-note="${escapeHtml(note)}" onclick="showBiko(this)" class="biko-row ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}"`
+            ? ` data-name="${`${r.氏 || ''} ${r.名 || ''}`.trim()}" data-note="${note}" onclick="showBiko(this)" class="biko-row ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}"`
             : ` class="${i % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition"`;
           return `
           <tr${rowAttrs}>
@@ -962,7 +968,7 @@
     function henkoBadge(r) {
       if (!hasHenko(r)) return '';
       const name = `${r.氏 || ''} ${r.名 || ''}`.trim();
-      return `<button type="button" class="henko-pill" data-name="${escapeHtml(name)}" data-date="${escapeHtml(r.変更予定日 || '')}" data-note="${escapeHtml((r.変更内容 || '').trim())}" onclick="event.stopPropagation();showHenko(this)">変更予定 ›</button>`;
+      return `<button type="button" class="henko-pill" data-name="${name}" data-date="${r.変更予定日 || ''}" data-note="${(r.変更内容 || '').trim()}" onclick="event.stopPropagation();showHenko(this)">変更予定 ›</button>`;
     }
     function showHenko(btn) {
       const date = btn.dataset.date, note = btn.dataset.note;
