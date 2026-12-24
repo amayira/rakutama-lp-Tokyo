@@ -2321,7 +2321,7 @@ function buildPl(configJson, schools, feeTrend, seitoTrend, next) {
  *   - taiken_apply: { dates: ["2026-04-15", ...], 全体: [N, ...], 早宮校: [N, ...] } 申込日（作成日時のJST日付）ごとの体験申込数。最初の申込日〜今日まで毎日
  */
 async function handleStaffStats(env) {
-  const SCHOOLS = ["早宮校", "氷川台校", "中村校", "平和台校", "富士見台校", "東武練馬校"];
+  const SCHOOLS = ["早宮校", "氷川台校", "中村校", "平和台校", "富士見台校", "東武練馬校", "江古田校", "石神井公園校", "ときわ台校"];
 
   // 体験参加名簿（過去・当日のみ）。欠席除外はJS側で処理
   const taikenQuery = `所属組織 in ("アルファーブレイン") and 体験参加日 <= TODAY() order by 体験参加日 asc limit 500`;

@@ -165,6 +165,15 @@
       <button data-school="東武練馬校"
         class="school-btn text-sm px-4 py-1.5 rounded-full border border-primary text-primary transition"
         onclick="switchSchool('東武練馬校')">東武練馬校</button>
+      <button data-school="江古田校"
+        class="school-btn text-sm px-4 py-1.5 rounded-full border border-primary text-primary transition"
+        onclick="switchSchool('江古田校')">江古田校</button>
+      <button data-school="石神井公園校"
+        class="school-btn text-sm px-4 py-1.5 rounded-full border border-primary text-primary transition"
+        onclick="switchSchool('石神井公園校')">石神井公園校</button>
+      <button data-school="ときわ台校"
+        class="school-btn text-sm px-4 py-1.5 rounded-full border border-primary text-primary transition"
+        onclick="switchSchool('ときわ台校')">ときわ台校</button>
     </div>
 
     <!-- 在籍生徒ビュー切り替え -->
@@ -320,6 +329,12 @@
       { school: '富士見台校', day: '木' },
       { school: '東武練馬校', day: '火' },
       { school: '東武練馬校', day: '金' },
+      { school: '江古田校', day: '火' },
+      { school: '江古田校', day: '金' },
+      { school: '石神井公園校', day: '月' },
+      { school: '石神井公園校', day: '水' },
+      { school: 'ときわ台校', day: '火' },
+      { school: 'ときわ台校', day: '金' },
     ];
     const GRID_TIMES = ['16', '17'];
 
@@ -909,6 +924,9 @@
       '平和台校': { bg: 'bg-amber-100', text: 'text-amber-700' },
       '富士見台校': { bg: 'bg-pink-100', text: 'text-pink-700' },
       '東武練馬校': { bg: 'bg-lime-100', text: 'text-lime-800' },
+      '江古田校': { bg: 'bg-emerald-100', text: 'text-emerald-700' },
+      '石神井公園校': { bg: 'bg-fuchsia-100', text: 'text-fuchsia-700' },
+      'ときわ台校': { bg: 'bg-indigo-100', text: 'text-indigo-700' },
     };
 
     function schoolBadge(name) {
